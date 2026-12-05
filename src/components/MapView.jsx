@@ -60,6 +60,8 @@ export default function MapView({
   theme, dataBase = "", vehicules = [], delays, sortedVehicles, selectedVehicle, selectedVehicleObj,
   selectedLine, selectedRouteData, nextStops, filters, mapRef, onVehicleClick, onDeselect,
   filtreLigne, setFiltreLigne, searchedLines, filterChips, toggleFilter, lastUpdate, error, allTraces,
+  // Message affiché quand le flux temps réel ne répond pas (ex. source coupée).
+  rtUnavailableMessage = null,
   center = MTP_CENTER, zoom = 13,
   // Réglages de personnalisation (cf. useSettings) : flèche de direction sur
   // les marqueurs, allègement automatique au dézoom.
@@ -258,11 +260,18 @@ export default function MapView({
         ))}
       </div>
 
+      {/* Bandeau : flux temps réel indisponible à la source */}
+      {error && rtUnavailableMessage && (
+        <div style={{ position: "absolute", left: 14, right: 60, bottom: 46, zIndex: 1000, ...glassPanel, padding: "8px 12px", fontSize: 11, lineHeight: 1.4, color: textSub, maxWidth: 420 }}>
+          {rtUnavailableMessage}
+        </div>
+      )}
+
       {/* Statut live */}
       <div style={{ position: "absolute", left: 14, bottom: 14, zIndex: 1000, ...glassPanel, padding: "5px 10px", display: "flex", alignItems: "center", gap: 6 }}>
         <span style={{ width: 6, height: 6, borderRadius: "50%", background: error ? "#ef4444" : lastUpdate ? "#22c55e" : "#f59e0b", display: "block", flexShrink: 0 }}></span>
         <span style={{ fontSize: 10, color: textSub }}>
-          {error ? "Hors ligne" : lastUpdate ? `${lastUpdate.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : "Connexion..."}
+          {error ? "Temps réel indisponible" : lastUpdate ? `${lastUpdate.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : "Connexion..."}
         </span>
       </div>
 
