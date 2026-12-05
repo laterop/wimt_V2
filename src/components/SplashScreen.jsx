@@ -15,13 +15,17 @@ async function fetchStats() {
 
   // Parse routes pour avoir les couleurs et types
   const routeMap = new Map();
-  routesText.split("\n").slice(1).forEach(line => {
+  // Lecture par nom de colonne : l'ordre des colonnes de routes.txt change
+  // d'un export TaM à l'autre.
+  const [header, ...rows] = routesText.replace(/^\uFEFF/, "").replace(/\r/g, "").split("\n");
+  const col = Object.fromEntries(header.split(",").map((h, i) => [h.trim(), i]));
+  rows.forEach(line => {
     if (!line.trim()) return;
     const cols = line.split(",");
-    routeMap.set(cols[0]?.trim(), {
-      short_name: cols[2]?.trim() || "?",
-      type: parseInt(cols[5]) || 3,
-      color: cols[7]?.trim() || "0074c9",
+    routeMap.set(cols[col.route_id]?.trim(), {
+      short_name: cols[col.route_short_name]?.trim() || "?",
+      type: parseInt(cols[col.route_type]) || 3,
+      color: cols[col.route_color]?.trim() || "0074c9",
     });
   });
 

@@ -19,12 +19,16 @@ async function loadAllTraces() {
 
   // Couleurs officielles depuis routes.txt (hex sans #)
   const routeColors = new Map();
-  routesText.replace(/^\uFEFF/, "").split("\n").slice(1).forEach(line => {
+  // Lecture par nom de colonne : l'ordre des colonnes de routes.txt change
+  // d'un export TaM à l'autre.
+  const [header, ...rows] = routesText.replace(/^\uFEFF/, "").replace(/\r/g, "").split("\n");
+  const col = Object.fromEntries(header.split(",").map((h, i) => [h.trim(), i]));
+  rows.forEach(line => {
     if (!line.trim()) return;
     const cols = line.split(",");
-    const short = cols[2]?.trim();
-    const color = cols[5]?.trim();
-    const textColor = cols[6]?.trim();
+    const short = cols[col.route_short_name]?.trim();
+    const color = cols[col.route_color]?.trim();
+    const textColor = cols[col.route_text_color]?.trim();
     if (short && color) routeColors.set(short, { color: `#${color}`, textColor: `#${textColor || "FFFFFF"}` });
   });
 
