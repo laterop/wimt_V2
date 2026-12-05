@@ -7,13 +7,15 @@ const CORS = {
   "Access-Control-Allow-Methods": "GET, OPTIONS",
 };
 
-// Montpellier (TAM) : flux GTFS-RT bruts en protobuf.
+// Montpellier (TAM) : flux GTFS-RT bruts en protobuf. Depuis fin 2026 la TaM
+// publie sur gtfsproxy.e-tam.fr (urbain et suburbain fusionnés, dossier COMMON) ;
+// les anciennes URL data.montpellier3m.fr/GTFS/Urbain renvoient 404.
 // Nîmes (Tango) : version corrigée de bus-tracker.fr, déjà exposée en JSON.
 // liO Occitanie : cars interurbains régionaux (13 départements, dont le 66 —
 // Pyrénées-Orientales — qui dessert Perpignan). Flux protobuf standard.
 const ENDPOINTS = {
-  "vehicle":              { url: "https://data.montpellier3m.fr/GTFS/Urbain/VehiclePosition.pb",         type: "application/octet-stream" },
-  "tripupdate":           { url: "https://data.montpellier3m.fr/GTFS/Urbain/TripUpdate.pb",               type: "application/octet-stream" },
+  "vehicle":              { url: "https://gtfsproxy.e-tam.fr/COMMON/VehiclePosition.pb", type: "application/octet-stream" },
+  "tripupdate":           { url: "https://gtfsproxy.e-tam.fr/COMMON/TripUpdate.pb",     type: "application/octet-stream" },
   "nimes-vehicle":        { url: "https://gtfs.bus-tracker.fr/gtfs-rt/tango/vehicle-positions?format=json", type: "application/json" },
   "nimes-tripupdate":     { url: "https://gtfs.bus-tracker.fr/gtfs-rt/tango/trip-updates?format=json",       type: "application/json" },
   "lio-vehicle":          { url: "https://lio.2cloud.app/api/gtfsrt/2.0/vehiclepositions/LIO65-6765-2617-7480/bin", type: "application/octet-stream" },
