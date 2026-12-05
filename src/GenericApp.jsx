@@ -263,6 +263,11 @@ export default function GenericApp({ network }) {
               toggleFilter={toggleFilter}
               lastUpdate={lastUpdate}
               error={error}
+              rtUnavailableMessage={
+                `Les positions des véhicules ${network.operator} ne sont pas disponibles pour le moment : ` +
+                `le flux temps réel publié par ${network.rtCreditLabel || network.dataSourceLabel} ne répond pas. ` +
+                `La carte se mettra à jour automatiquement dès son retour.`
+              }
               nextStops={nextStops}
             />
           </Suspense>
