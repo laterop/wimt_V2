@@ -182,7 +182,7 @@ export default function MapView({
             boxShadow: "0 4px 16px rgba(0,0,0,0.18)",
           }}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M19 12H5M12 19l-7-7 7-7"/>
           </svg>
           Vue d'ensemble
@@ -191,19 +191,23 @@ export default function MapView({
 
       {/* Barre de recherche flottante */}
       <div style={{ position: "absolute", top: 14, left: 14, right: 14, zIndex: 1000, display: "flex", gap: 8 }}>
-        <div style={{ ...glassPanel, flex: 1, display: "flex", alignItems: "center", gap: 8, padding: "9px 12px" }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={textHint} strokeWidth="2.5" style={{ flexShrink: 0 }}>
+        <div className="wimt-search" style={{ ...glassPanel, flex: 1, display: "flex", alignItems: "center", gap: 8, padding: "9px 12px" }}>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={textHint} strokeWidth="2.5" style={{ flexShrink: 0 }}>
             <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
           </svg>
           <input
             type="text"
             placeholder="Ligne ou arrêt..."
+            aria-label="Filtrer par ligne ou arrêt"
+            enterKeyHint="search"
+            autoComplete="off"
+            spellCheck={false}
             value={filtreLigne}
             onChange={e => setFiltreLigne(e.target.value)}
-            style={{ flex: 1, background: "none", border: "none", outline: "none", fontSize: 13, color: text, fontFamily: "'Inter',system-ui,sans-serif" }}
+            style={{ flex: 1, background: "none", border: "none", fontSize: 13, color: text, fontFamily: "'Inter',system-ui,sans-serif" }}
           />
           {filtreLigne && (
-            <button onClick={() => setFiltreLigne("")} style={{ background: "none", border: "none", cursor: "pointer", color: textHint, fontSize: 16, lineHeight: 1, padding: 0 }}>×</button>
+            <button onClick={() => setFiltreLigne("")} aria-label="Effacer la recherche" style={{ background: "none", border: "none", cursor: "pointer", color: textHint, fontSize: 16, lineHeight: 1, padding: 0 }}>×</button>
           )}
         </div>
         <button

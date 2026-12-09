@@ -3,6 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#16181f" />
+    <script>
+      // Applique le thème mémorisé avant le premier rendu (évite un flash clair/sombre)
+      try {
+        var th = localStorage.getItem("wimt-theme") || "dark";
+        document.documentElement.style.colorScheme = th;
+        if (th === "light") document.querySelector('meta[name="theme-color"]').content = "#ffffff";
+      } catch (e) {}
+    </script>
     <title>WimT — Carte liO Occitanie</title>
     <meta name="description" content="Carte temps réel des cars interurbains liO en Occitanie." />
   </head>

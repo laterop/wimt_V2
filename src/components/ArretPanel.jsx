@@ -76,24 +76,29 @@ export default function ArretPanel({ theme: t, vehicules = [], nextStops = new M
       {/* ── Recherche + filtres ── */}
       <div style={{ padding: "12px 14px 10px", background: t.panelBg, borderBottom: `0.5px solid ${t.border}`, position: "relative", zIndex: 50 }}>
         {/* Barre de recherche */}
-        <div style={{ display: "flex", alignItems: "center", gap: 8, background: t.inputBg, borderRadius: 12, padding: "10px 14px", border: `0.5px solid ${showSugg ? t.accent : t.borderStrong}`, transition: "border-color 0.15s" }}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={t.textHint} strokeWidth="2.5" style={{ flexShrink: 0 }}>
+        <div className="wimt-search" style={{ display: "flex", alignItems: "center", gap: 8, background: t.inputBg, borderRadius: 12, padding: "10px 14px", border: `0.5px solid ${showSugg ? t.accent : t.borderStrong}`, transition: "border-color 0.15s" }}>
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={t.textHint} strokeWidth="2.5" style={{ flexShrink: 0 }}>
             <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
           </svg>
           <input
             type="text"
             placeholder="Rechercher un arrêt..."
+            aria-label="Rechercher un arrêt"
+            enterKeyHint="search"
+            autoComplete="off"
+            spellCheck={false}
             value={query}
             onChange={e => { setQuery(e.target.value); setShowDrop(true); }}
             onFocus={() => setShowDrop(true)}
             onBlur={() => setTimeout(() => setShowDrop(false), 150)}
-            style={{ flex: 1, background: "none", border: "none", outline: "none", fontSize: 14, color: t.text, fontFamily: "'Inter',system-ui,sans-serif" }}
+            style={{ flex: 1, background: "none", border: "none", fontSize: 14, color: t.text, fontFamily: "'Inter',system-ui,sans-serif" }}
           />
           {query && (
             <button
               onMouseDown={e => e.preventDefault()}
               onClick={() => { setQuery(""); setSelectedGroup(null); setSelectedEntry(null); setShowDrop(false); }}
               style={{ background: "none", border: "none", cursor: "pointer", color: t.textHint, fontSize: 20, lineHeight: 1, padding: 0 }}
+              aria-label="Effacer la recherche"
             >×</button>
           )}
         </div>

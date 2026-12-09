@@ -101,7 +101,13 @@ export default function WimT() {
   const mapRef = useRef(null);
   const t = getTheme(theme === "dark");
 
-  useEffect(() => { localStorage.setItem("wimt-theme", theme); }, [theme]);
+  useEffect(() => {
+    localStorage.setItem("wimt-theme", theme);
+    // Accorde l'UI native du navigateur (scrollbars, champ date, barre d'adresse
+    // mobile) au thème choisi.
+    document.documentElement.style.colorScheme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.panelBg);
+  }, [theme, t.panelBg]);
 
   const toggleFilter = useCallback((key) => setFilters(prev => ({ ...prev, [key]: !prev[key] })), []);
 
@@ -154,7 +160,7 @@ export default function WimT() {
     return vehicleMatchesSearch(v, filtreLigne, searchedLines);
   });
 
-  const sortedVehicles = [...vehiculesFiltres].sort((a, b) =>
+  const sortedVehicles = vehiculesFiltres.toSorted((a, b) =>
     a.route_short_name.localeCompare(b.route_short_name, undefined, { numeric: true })
   );
 
@@ -190,15 +196,19 @@ export default function WimT() {
           <a
             href="/"
             title="Accueil"
+            aria-label="Accueil"
             style={{ width: 32, height: 32, borderRadius: 8, background: t.cardBg, border: `0.5px solid ${t.border}`, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, textDecoration: "none" }}
           >🏠</a>
           <button
             onClick={() => setShowSettings(true)}
             title="Réglages"
+            aria-label="Réglages"
             style={{ width: 32, height: 32, borderRadius: 8, background: t.cardBg, border: `0.5px solid ${t.border}`, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15 }}
           >⚙️</button>
           <button
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            title={theme === "dark" ? "Passer en thème clair" : "Passer en thème sombre"}
+            aria-label={theme === "dark" ? "Passer en thème clair" : "Passer en thème sombre"}
             style={{ width: 32, height: 32, borderRadius: 8, background: t.cardBg, border: `0.5px solid ${t.border}`, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15 }}
           >{theme === "dark" ? "☀️" : "🌙"}</button>
         </div>
