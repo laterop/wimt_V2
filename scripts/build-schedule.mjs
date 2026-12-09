@@ -8,11 +8,15 @@
  *   {
  *     stops:    [[lat, lon], ...],                  // index global des arrêts
  *     routes:   [[route_id, short_name, color, text_color], ...],
- *     patterns: [[routeIdx, direction_id, headsign, [stopIdx, ...]], ...],
+ *     patterns: [[routeIdx, direction_id, headsign, [stopIdx, ...], shapeIdx, [dist arrêt (m), ...]], ...],
+ *     shapes:   [[[lat, lon], ...], ...],              // tracés simplifiés (shapes.txt)
  *     services: [service_id, ...],
  *     trips:    [[patternIdx, serviceIdx, départ (s), écart1 (s), écart2, ...], ...]
  *   }
  * Les écarts sont les secondes entre deux arrêts consécutifs de la course.
+ * shapeIdx et les distances ne sont présents que si la course a un shape_id :
+ * le client fait alors avancer le véhicule le long du tracé (distance de chaque
+ * arrêt projeté sur le tracé) au lieu d'une ligne droite entre arrêts.
  *
  * Usage : node scripts/build-schedule.mjs <source_gtfs_dir> <output_public_dir>
  * Exemple : node scripts/build-schedule.mjs /tmp/tango-gtfs public/nimes
@@ -85,6 +89,7 @@ eachRow("trips.txt", get => {
     dir: Number(get("direction_id") || 0),
     head: get("trip_headsign"),
     service: get("service_id"),
+    shape: get("shape_id"),
   });
 });
 
@@ -99,6 +104,73 @@ eachRow("stop_times.txt", get => {
   tripStops.get(tripId).push([Number(get("stop_sequence")), stop, toSec(time)]);
 });
 
+
+// Tracés (shapes.txt, optionnel)
+const shapePts = new Map();
+if (fs.existsSync(path.join(SRC, "shapes.txt"))) {
+  eachRow("shapes.txt", get => {
+    const id = get("shape_id");
+    if (!shapePts.has(id)) shapePts.set(id, []);
+    shapePts.get(id).push([Number(get("shape_pt_sequence")), parseFloat(get("shape_pt_lat")), parseFloat(get("shape_pt_lon"))]);
+  });
+  for (const pts of shapePts.values()) pts.sort((a, b) => a[0] - b[0]);
+}
+
+// Coordonnées locales en mètres (équirectangulaire, suffisant à l'échelle d'une ville).
+const M_LAT = 111320;
+const xy = ([lat, lon]) => [lon * M_LAT * Math.cos((lat * Math.PI) / 180), lat * M_LAT];
+
+// Douglas-Peucker (tolérance en mètres).
+function simplify(pts, tol) {
+  if (pts.length < 3) return pts;
+  const P = pts.map(xy);
+  const keep = new Uint8Array(pts.length);
+  keep[0] = keep[pts.length - 1] = 1;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop();
+    const [ax, ay] = P[a], [bx, by] = P[b];
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1;
+    let best = -1, bi = -1;
+    for (let i = a + 1; i < b; i++) {
+      const d = Math.abs(dy * (P[i][0] - ax) - dx * (P[i][1] - ay)) / L;
+      if (d > best) { best = d; bi = i; }
+    }
+    if (best > tol) { keep[bi] = 1; stack.push([a, bi], [bi, b]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+
+// Distance cumulée le long du tracé, et projection des arrêts dans l'ordre
+// (recherche vers l'avant seulement, pour les lignes qui repassent au même endroit).
+function projectStops(line, stopCoords) {
+  const P = line.map(xy);
+  const cum = [0];
+  for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const out = [];
+  let from = 0;
+  for (const c of stopCoords) {
+    const [sx, sy] = xy(c);
+    // Premier passage à moins de 50 m après l'arrêt précédent ; à défaut, le plus
+    // proche sur la suite du tracé (arrêt un peu décalé de la chaussée).
+    let best = Infinity, bestD = cum[from], bestSeg = from;
+    for (let i = from; i < P.length - 1; i++) {
+      const [ax, ay] = P[i], [bx, by] = P[i + 1];
+      const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+      const t = L2 ? Math.max(0, Math.min(1, ((sx - ax) * dx + (sy - ay) * dy) / L2)) : 0;
+      const d = Math.hypot(ax + t * dx - sx, ay + t * dy - sy);
+      if (d < best) { best = d; bestD = cum[i] + t * Math.sqrt(L2); bestSeg = i; }
+      if (best < 50 && d > 200) break;
+    }
+    if (best > 300) return null; // arrêt trop loin du tracé : tracé incohérent, ligne droite
+    out.push(Math.round(bestD));
+    from = bestSeg;
+  }
+  return out;
+}
+
+const shapeIndex = new Map();
+const shapes = [];
 const patternIndex = new Map();
 const patterns = [];
 const serviceIndex = new Map();
@@ -115,7 +187,18 @@ for (const [tripId, list] of tripStops) {
   if (p == null) {
     p = patterns.length;
     patternIndex.set(key, p);
-    patterns.push([info.route, info.dir, info.head, seq]);
+    const pattern = [info.route, info.dir, info.head, seq];
+    const pts = info.shape && shapePts.get(info.shape);
+    if (pts && pts.length >= 2) {
+      const line = simplify(pts.map(x => [x[1], x[2]]), 4).map(([la, lo]) => [Math.round(la * 1e5) / 1e5, Math.round(lo * 1e5) / 1e5]);
+      const dists = projectStops(line, seq.map(i => stops[i]));
+      if (dists) {
+        let si = shapeIndex.get(info.shape);
+        if (si == null) { si = shapes.length; shapeIndex.set(info.shape, si); shapes.push(line); }
+        pattern.push(si, dists);
+      }
+    }
+    patterns.push(pattern);
   }
   let s = serviceIndex.get(info.service);
   if (s == null) {
@@ -128,7 +211,8 @@ for (const [tripId, list] of tripStops) {
   trips.push(row);
 }
 
-const out = { stops, routes, patterns, services, trips };
+const out = { stops, routes, patterns, services, trips, shapes };
 fs.writeFileSync(path.join(OUT, "schedule.json"), JSON.stringify(out));
 const kb = Math.round(fs.statSync(path.join(OUT, "schedule.json")).size / 1024);
-console.log(`✅ schedule.json : ${trips.length} courses, ${patterns.length} parcours, ${kb} Ko`);
+const onShape = patterns.filter(p => p.length > 4).length;
+console.log(`✅ schedule.json : ${trips.length} courses, ${patterns.length} parcours (${onShape} sur tracé), ${shapes.length} tracés, ${kb} Ko`);
