@@ -8,7 +8,7 @@ function polar(cx, cy, r, angleDeg) {
   return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
 }
 
-function buildIcon({ bg, fg, label, dotSize, isSelected, bearing, showCone, showLabel, delay, showDelay }) {
+function buildIcon({ bg, fg, label, dotSize, isSelected, bearing, showCone, showLabel, delay, showDelay, estimated }) {
   const hasBearing = showCone && bearing !== null && bearing !== undefined && !isNaN(bearing);
   const hasDelay   = showDelay && delay != null;
 
@@ -65,9 +65,9 @@ function buildIcon({ bg, fg, label, dotSize, isSelected, bearing, showCone, show
       ${coneHtml}
       ${ring}
       <circle cx="${cx}" cy="${cy}" r="${r}"
-        fill="${bg}"
+        fill="${bg}" ${estimated ? `fill-opacity="0.7"` : ""}
         stroke="white"
-        stroke-width="${ringW}"/>
+        stroke-width="${ringW}" ${estimated ? `stroke-dasharray="3 2"` : ""}/>
       ${showLabel ? `<text x="${cx}" y="${cy}"
         text-anchor="middle" dominant-baseline="central"
         font-family="Inter,system-ui,sans-serif"
@@ -106,6 +106,7 @@ export default function VehicleMarker({ v, isSelected, onClick, isDark, zoom = 1
   const icon = buildIcon({
     bg, fg, label, dotSize, isSelected, showCone, showLabel, showDelay, delay,
     bearing: v.bearing,
+    estimated: !!v.estimated,
   });
 
   const panelBg = isDark ? "#16181f" : "#ffffff";
@@ -146,13 +147,19 @@ export default function VehicleMarker({ v, isSelected, onClick, isDark, zoom = 1
               )}
             </div>
 
+            {v.estimated && (
+              <div style={{ fontSize: 10, color: "#b45309", background: "#f59e0b1f", borderRadius: 6, padding: "4px 7px", marginBottom: 8, lineHeight: 1.4 }}>
+                ⚠️ Position estimée d'après les horaires théoriques, pas de temps réel.
+              </div>
+            )}
+
             {v.route_long_name && (
               <div style={{ fontSize: 10, color: sub, marginBottom: 8, lineHeight: 1.4 }}>{v.route_long_name}</div>
             )}
 
             <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 11, color: sub }}>
               <span style={{ display: "inline-block", width: 6, height: 6, borderRadius: "50%", background: (v.speed ?? 0) > 0 ? "#22c55e" : "#f59e0b", flexShrink: 0 }}></span>
-              {(v.speed ?? 0) > 0 ? `${Math.round(v.speed)} km/h` : "À l'arrêt"}
+              {v.estimated ? "Estimé" : (v.speed ?? 0) > 0 ? `${Math.round(v.speed)} km/h` : "À l'arrêt"}
               <span style={{ marginLeft: "auto", color: isDark ? "#4a4f62" : "#94a3b8" }}>ID {v.id}</span>
             </div>
           </div>
