@@ -19,6 +19,8 @@ export const NIMES = {
   dataSourceUrl: "https://transport.data.gouv.fr/datasets/offre-de-transport-du-reseau-tango-de-nimes-metropole-gtfs-gtfs-rt",
   rtCreditLabel: "gtfs.bus-tracker.fr",
   rtCreditUrl: "https://gtfs.bus-tracker.fr",
+  // Sans temps réel, positions estimées d'après les horaires (public/nimes/schedule.json).
+  scheduleFallback: true,
 };
 
 // liO Occitanie : réseau régional de cars interurbains (13 départements).

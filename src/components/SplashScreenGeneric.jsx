@@ -121,7 +121,9 @@ export default function SplashScreenGeneric({ onEnter, network }) {
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 <span style={{ fontSize: 13, color: t.textSub }}>Temps réel indisponible</span>
                 <span style={{ fontSize: 11, color: t.textHint, lineHeight: 1.4 }}>
-                  Le flux des positions {operator} ne répond pas pour le moment. La carte et les horaires restent consultables.
+                  Le flux des positions {operator} ne répond pas pour le moment. {network.scheduleFallback
+                    ? "La carte affiche des positions estimées d'après les horaires théoriques."
+                    : "Les véhicules réapparaîtront dès son retour."}
                 </span>
               </div>
             </div>

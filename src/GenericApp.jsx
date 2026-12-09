@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect, useMemo, lazy, Suspense } from "react";
 import "leaflet/dist/leaflet.css";
 
+import { useScheduledVehicles } from "./hooks/useScheduledVehicles.js";
 import { useVehiclesGeneric } from "./hooks/useVehiclesGeneric";
 import { useTracesGeneric } from "./hooks/useTracesGeneric";
 import { useNextStop } from "./hooks/useNextStop";
@@ -69,12 +70,22 @@ export default function GenericApp({ network }) {
   const hasBustram = (network.busTramPrefixes || []).length > 0;
   const FILTER_CHIPS = hasBustram ? [...BASE_FILTER_CHIPS, BUSTRAM_CHIP] : BASE_FILTER_CHIPS;
 
-  const { vehicules, lastUpdate, error, gtfsRef } = useVehiclesGeneric({
+  const { vehicules: liveVehicules, lastUpdate, error, gtfsRef } = useVehiclesGeneric({
     dataBase: network.dataBase,
     vehiclePositionsUrl: network.vehiclePositionsUrl,
     format: network.vehicleFormat || "json",
     busTramPrefixes: network.busTramPrefixes || [],
   });
+  // Sans temps réel (flux en erreur ou vide), on affiche des positions
+  // estimées à partir des horaires théoriques, si le réseau le permet.
+  const liveMissing = !!error || (lastUpdate != null && liveVehicules.length === 0);
+  const useEstimates = !!network.scheduleFallback && liveMissing;
+  const scheduledVehicules = useScheduledVehicles({
+    dataBase: network.dataBase,
+    enabled: useEstimates,
+    busTramPrefixes: network.busTramPrefixes || [],
+  });
+  const vehicules = useEstimates ? scheduledVehicules : liveVehicules;
   const nextStops = useNextStop(vehicules, network.dataBase);
   const allTraces = useTracesGeneric(network.dataBase);
 
@@ -262,11 +273,13 @@ export default function GenericApp({ network }) {
               filterChips={FILTER_CHIPS}
               toggleFilter={toggleFilter}
               lastUpdate={lastUpdate}
-              error={error}
+              error={error || (useEstimates ? "Temps réel vide" : null)}
               rtUnavailableMessage={
-                `Les positions des véhicules ${network.operator} ne sont pas disponibles pour le moment : ` +
-                `le flux temps réel publié par ${network.rtCreditLabel || network.dataSourceLabel} ne répond pas. ` +
-                `La carte se mettra à jour automatiquement dès son retour.`
+                useEstimates
+                  ? `⚠️ Temps réel ${network.operator} indisponible : positions estimées d'après les horaires théoriques.`
+                  : `Les positions des véhicules ${network.operator} ne sont pas disponibles pour le moment : ` +
+                    `le flux temps réel publié par ${network.rtCreditLabel || network.dataSourceLabel} ne répond pas. ` +
+                    `La carte se mettra à jour automatiquement dès son retour.`
               }
               nextStops={nextStops}
             />
