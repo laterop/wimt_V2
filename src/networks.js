@@ -46,3 +46,23 @@ export const LIO = {
   rtCreditLabel: "lio.2cloud.app",
   rtCreditUrl: "https://transport.data.gouv.fr/resources/84094",
 };
+
+// Sankéo (Perpignan) : seules les lignes scolaires publient des positions GPS
+// (flux Zenbus). GTFS statique associé : "Réseau Sankéo - Lignes Scolaires".
+export const PERPIGNAN = {
+  id: "perpignan",
+  cityName: "Perpignan",
+  locationLabel: "à Perpignan",
+  operator: "Sankéo",
+  tagline: "Where is my Sankéo",
+  center: [42.6986, 2.8956],
+  zoom: 12,
+  dataBase: "perpignan/",
+  vehiclePositionsUrl: "https://wimt-proxy.drivedemerde.workers.dev?feed=perpignan-vehicle",
+  vehicleFormat: "protobuf",
+  busTramPrefixes: [],
+  dataSourceLabel: "transport.data.gouv.fr",
+  dataSourceUrl: "https://transport.data.gouv.fr/datasets/gtfs-sankeo",
+  rtCreditLabel: "Zenbus",
+  rtCreditUrl: "https://transport.data.gouv.fr/resources/82273",
+};

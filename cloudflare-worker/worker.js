@@ -18,6 +18,10 @@ const ENDPOINTS = {
   "tripupdate":           { url: "https://gtfsproxy.e-tam.fr/COMMON/TripUpdate.pb",     type: "application/octet-stream" },
   "nimes-vehicle":        { url: "https://gtfs.bus-tracker.fr/gtfs-rt/tango/vehicle-positions?format=json", type: "application/json" },
   "nimes-tripupdate":     { url: "https://gtfs.bus-tracker.fr/gtfs-rt/tango/trip-updates?format=json",       type: "application/json" },
+  // Sankéo (Perpignan) : flux Zenbus des lignes SCOLAIRES (positions, trip updates,
+  // alertes dans un seul FeedMessage). Les lignes régulières n'ont toujours que des
+  // trip updates Mecatran, sans positions GPS.
+  "perpignan-vehicle":    { url: "https://zenbus.net/gtfs/rt/poll.proto?src=true&dataset=sankeo-scolaire", type: "application/octet-stream" },
   "lio-vehicle":          { url: "https://lio.2cloud.app/api/gtfsrt/2.0/vehiclepositions/LIO65-6765-2617-7480/bin", type: "application/octet-stream" },
 };
 
