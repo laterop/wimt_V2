@@ -339,13 +339,18 @@ const stopTypeOf = (routeShortName) =>
   classifyVehicleType(routeShortName, BUSTRAM_PREFIXES) === "bustram" ? "brt" : "bus";
 
 for (const [stop_id, passages] of Object.entries(index)) {
-  const seen = new Set();
+  // Même horaire sur plusieurs calendriers : on fusionne les service_id dans
+  // « s » (tableau) au lieu de ne garder que le premier (cf. build-stop-index.js).
+  const byKey = new Map();
   const deduped = [];
   const typesSet = new Set();
   for (const p of passages) {
-    const key = `${p.dep}|${p.n}|${p.h}`;
-    if (!seen.has(key)) { seen.add(key); deduped.push(p); }
     typesSet.add(stopTypeOf(p.n));
+    const key = `${p.dep}|${p.n}|${p.h}`;
+    const prev = byKey.get(key);
+    if (!prev) { byKey.set(key, p); deduped.push(p); continue; }
+    const list = Array.isArray(prev.s) ? prev.s : [prev.s];
+    if (p.s != null && !list.includes(p.s)) prev.s = [...list, p.s];
   }
   deduped.sort((a, b) => a.dep.localeCompare(b.dep));
   deduped._types = [...typesSet];
