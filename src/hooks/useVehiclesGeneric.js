@@ -11,6 +11,7 @@ import { useState, useEffect, useRef } from "react";
 import protobuf from "protobufjs";
 import { BASE } from "../base.js";
 import { classifyVehicleType } from "../lib/classifyVehicleType.js";
+import { loadTripIndex, matchTrip } from "../lib/matchTrip.js";
 
 let feedMessageTypeCache = null;
 async function getFeedMessageType() {
@@ -21,7 +22,7 @@ async function getFeedMessageType() {
   return feedMessageTypeCache;
 }
 
-export function useVehiclesGeneric({ dataBase, vehiclePositionsUrl, format = "json", busTramPrefixes = [], unknownRoute = null, refreshMs = 8000 }) {
+export function useVehiclesGeneric({ dataBase, vehiclePositionsUrl, format = "json", busTramPrefixes = [], unknownRoute = null, matchUnknownTrips = false, refreshMs = 8000 }) {
   const [vehicules, setVehicules] = useState([]);
   const [lastUpdate, setLastUpdate] = useState(null);
   const [error, setError] = useState(null);
@@ -36,6 +37,7 @@ export function useVehiclesGeneric({ dataBase, vehiclePositionsUrl, format = "js
           gtfsRef.current = await fetch(`${BASE}${dataBase}gtfs-data.json`).then(r => r.json());
         }
         const gtfsData = gtfsRef.current;
+        const tripIndex = matchUnknownTrips ? await loadTripIndex(dataBase) : null;
 
         let msg;
         if (format === "protobuf") {
@@ -66,11 +68,19 @@ export function useVehiclesGeneric({ dataBase, vehiclePositionsUrl, format = "js
             const veh = e.vehicle;
             const trip = veh.trip || {};
             const pos = veh.position || {};
-            const route_id = String(trip.routeId ?? "?").trim();
+            let route_id = String(trip.routeId ?? "?").trim();
+            let dir = String(trip.directionId ?? 0);
             // Ligne absente du GTFS statique (ex: cars scolaires Sankéo, ids Zenbus) :
-            // libellé et couleur par défaut fournis par la config réseau.
+            // on cherche la course théorique correspondante (heure de départ + position),
+            // sinon libellé et couleur par défaut fournis par la config réseau.
+            if (!gtfsData[route_id] && tripIndex) {
+              const m = matchTrip(tripIndex, {
+                startDate: trip.startDate, startTime: trip.startTime,
+                lat: pos.latitude, lon: pos.longitude,
+              });
+              if (m && gtfsData[m.route_id]) { route_id = m.route_id; dir = String(m.direction_id); }
+            }
             const route = gtfsData[route_id] || unknownRoute || {};
-            const dir = String(trip.directionId ?? 0);
             const trace = route.traces?.[dir] || [];
             const headsign = trace.length
               ? trace[trace.length - 1].name
@@ -114,7 +124,7 @@ export function useVehiclesGeneric({ dataBase, vehiclePositionsUrl, format = "js
     fetchData();
     const interval = setInterval(fetchData, refreshMs);
     return () => { cancelled = true; clearInterval(interval); };
-  }, [dataBase, vehiclePositionsUrl, format, refreshMs, busTramPrefixes, unknownRoute]);
+  }, [dataBase, vehiclePositionsUrl, format, refreshMs, busTramPrefixes, unknownRoute, matchUnknownTrips]);
 
   return { vehicules, lastUpdate, error, gtfsRef };
 }

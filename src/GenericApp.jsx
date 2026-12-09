@@ -76,6 +76,7 @@ export default function GenericApp({ network }) {
     format: network.vehicleFormat || "json",
     busTramPrefixes: network.busTramPrefixes || [],
     unknownRoute: network.unknownRoute,
+    matchUnknownTrips: !!network.matchUnknownTrips,
   });
   // Sans temps réel (flux en erreur ou vide), on affiche des positions
   // estimées à partir des horaires théoriques, si le réseau le permet.
