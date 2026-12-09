@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WimT — Where is my Transport</title>
-  <meta name="description" content="Carte temps réel des trams et bus. Montpellier en direct, Nîmes et Perpignan bientôt." />
+  <meta name="description" content="Carte temps réel des trams et bus. Montpellier, Nîmes, Perpignan et liO en direct." />
   <meta property="og:title" content="WimT — Where is my Transport" />
   <meta property="og:description" content="Carte temps réel des réseaux de transport, basée sur l'open data." />
   <meta property="og:type" content="website" />
@@ -364,18 +364,18 @@
         <span class="network-action live">Ouvrir la carte →</span>
       </a>
 
-      <div class="network-card is-soon" style="--net-grad: linear-gradient(135deg,#7c3aed,#c084fc); --net-glow: rgba(124,58,237,0.3);">
+      <a href="/carte/perpignan/" class="network-card is-live" style="--net-grad: linear-gradient(135deg,#7c3aed,#c084fc); --net-glow: rgba(124,58,237,0.3); --net-accent: #c084fc;">
         <div class="network-top">
           <div class="network-badge"><span class="network-badge-mono">SNK</span></div>
-          <span class="network-status soon"><span class="network-status-dot"></span>Bientôt disponible</span>
+          <span class="network-status live"><span class="network-status-dot"></span>En direct</span>
         </div>
         <div class="network-city">Perpignan</div>
         <div class="network-operator">Réseau Sankéo · bus</div>
         <p class="network-desc">
-          Données GTFS et GTFS-RT disponibles en open data, mais sans flux de positions GPS fiable pour l'instant.
+          Positions live des cars scolaires (Zenbus), lignes régulières estimées d'après les horaires faute de GPS publié. Prochains arrêts, tracés.
         </p>
-        <span class="network-action soon">À venir</span>
-      </div>
+        <span class="network-action live">Ouvrir la carte →</span>
+      </a>
 
       <a href="/carte/lio/" class="network-card is-live" style="--net-grad: linear-gradient(135deg,#00965e,#4ade80); --net-glow: rgba(0,150,94,0.35); --net-accent: #4ade80;">
         <div class="network-top">
@@ -449,7 +449,7 @@
 
   <!-- ── Footer ── -->
   <footer>
-    <p>WimT — fait avec ❤️ · Données open data TAM (Montpellier), Tango (Nîmes), liO (Occitanie), bientôt Sankéo (Perpignan) · Licence Ouverte Etalab</p>
+    <p>WimT — fait avec ❤️ · Données open data TAM (Montpellier), Tango (Nîmes), Sankéo (Perpignan), liO (Occitanie) · Licence Ouverte Etalab</p>
     <div class="footer-links">
       <a href="https://github.com/laterop/wimt_V2" target="_blank" rel="noopener">GitHub</a>
       <a href="/carte/">Carte Montpellier</a>

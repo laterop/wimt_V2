@@ -21,7 +21,7 @@ async function getFeedMessageType() {
   return feedMessageTypeCache;
 }
 
-export function useVehiclesGeneric({ dataBase, vehiclePositionsUrl, format = "json", busTramPrefixes = [], refreshMs = 8000 }) {
+export function useVehiclesGeneric({ dataBase, vehiclePositionsUrl, format = "json", busTramPrefixes = [], unknownRoute = null, refreshMs = 8000 }) {
   const [vehicules, setVehicules] = useState([]);
   const [lastUpdate, setLastUpdate] = useState(null);
   const [error, setError] = useState(null);
@@ -67,7 +67,9 @@ export function useVehiclesGeneric({ dataBase, vehiclePositionsUrl, format = "js
             const trip = veh.trip || {};
             const pos = veh.position || {};
             const route_id = String(trip.routeId ?? "?").trim();
-            const route = gtfsData[route_id] || {};
+            // Ligne absente du GTFS statique (ex: cars scolaires Sankéo, ids Zenbus) :
+            // libellé et couleur par défaut fournis par la config réseau.
+            const route = gtfsData[route_id] || unknownRoute || {};
             const dir = String(trip.directionId ?? 0);
             const trace = route.traces?.[dir] || [];
             const headsign = trace.length
@@ -112,7 +114,7 @@ export function useVehiclesGeneric({ dataBase, vehiclePositionsUrl, format = "js
     fetchData();
     const interval = setInterval(fetchData, refreshMs);
     return () => { cancelled = true; clearInterval(interval); };
-  }, [dataBase, vehiclePositionsUrl, format, refreshMs, busTramPrefixes]);
+  }, [dataBase, vehiclePositionsUrl, format, refreshMs, busTramPrefixes, unknownRoute]);
 
   return { vehicules, lastUpdate, error, gtfsRef };
 }
