@@ -3,13 +3,27 @@
 // pas de protobuf) : Nîmes, puis Perpignan.
 
 import { useState, useEffect } from "react";
+import protobuf from "protobufjs";
 import { getTheme } from "../theme";
+import { BASE } from "../base.js";
 
-async function fetchStats(vehiclePositionsUrl) {
-  const msg = await fetch(vehiclePositionsUrl).then(r => {
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    return r.json();
-  });
+// Même décodage que useVehiclesGeneric : JSON direct (Nîmes) ou GTFS-RT
+// protobuf (liO). Avant, le protobuf était lu en JSON et liO affichait
+// toujours « Réseau inaccessible ».
+async function fetchFeed(url, format) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (format !== "protobuf") return r.json();
+  const [buf, protoText] = await Promise.all([
+    r.arrayBuffer(),
+    fetch(`${BASE}gtfs-realtime.proto`).then(res => res.text()),
+  ]);
+  const FeedMessage = protobuf.parse(protoText).root.lookupType("transit_realtime.FeedMessage");
+  return FeedMessage.decode(new Uint8Array(buf));
+}
+
+async function fetchStats(vehiclePositionsUrl, format) {
+  const msg = await fetchFeed(vehiclePositionsUrl, format);
   const lignesActives = new Set();
   let bus = 0;
   (msg.entity || []).forEach(e => {
@@ -22,7 +36,7 @@ async function fetchStats(vehiclePositionsUrl) {
 }
 
 export default function SplashScreenGeneric({ onEnter, network }) {
-  const { cityName, tagline, vehiclePositionsUrl, operator } = network;
+  const { cityName, tagline, vehiclePositionsUrl, operator, vehicleFormat } = network;
   const theme = localStorage.getItem("wimt-theme") || "dark";
   const t = getTheme(theme === "dark");
 
@@ -36,10 +50,10 @@ export default function SplashScreenGeneric({ onEnter, network }) {
   }, []);
 
   useEffect(() => {
-    fetchStats(vehiclePositionsUrl)
+    fetchStats(vehiclePositionsUrl, vehicleFormat)
       .then(s => { setStats(s); setLoading(false); })
       .catch(() => { setStats(null); setLoading(false); });
-  }, [vehiclePositionsUrl]);
+  }, [vehiclePositionsUrl, vehicleFormat]);
 
   const [visible, setVisible] = useState(false);
   useEffect(() => { requestAnimationFrame(() => setVisible(true)); }, []);
@@ -102,9 +116,14 @@ export default function SplashScreenGeneric({ onEnter, network }) {
               Connexion au réseau{dots}
             </div>
           ) : stats === null ? (
-            <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 10 }}>
-              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#ef4444", flexShrink: 0, display: "block" }} />
-              <span style={{ fontSize: 13, color: t.textSub }}>Réseau inaccessible</span>
+            <div style={{ flex: 1, display: "flex", alignItems: "flex-start", gap: 10 }}>
+              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#ef4444", flexShrink: 0, display: "block", marginTop: 5 }} />
+              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                <span style={{ fontSize: 13, color: t.textSub }}>Temps réel indisponible</span>
+                <span style={{ fontSize: 11, color: t.textHint, lineHeight: 1.4 }}>
+                  Le flux des positions {operator} ne répond pas pour le moment. La carte et les horaires restent consultables.
+                </span>
+              </div>
             </div>
           ) : (
             <>
