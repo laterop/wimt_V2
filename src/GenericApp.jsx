@@ -75,17 +75,26 @@ export default function GenericApp({ network }) {
     vehiclePositionsUrl: network.vehiclePositionsUrl,
     format: network.vehicleFormat || "json",
     busTramPrefixes: network.busTramPrefixes || [],
+    unknownRoute: network.unknownRoute,
   });
   // Sans temps réel (flux en erreur ou vide), on affiche des positions
   // estimées à partir des horaires théoriques, si le réseau le permet.
   const liveMissing = !!error || (lastUpdate != null && liveVehicules.length === 0);
-  const useEstimates = !!network.scheduleFallback && liveMissing;
+  // scheduleAlways : le flux temps réel ne couvre qu'une partie du réseau
+  // (Perpignan : cars scolaires seulement), les autres lignes sont toujours
+  // estimées d'après les horaires et affichées à côté des véhicules live.
+  const useEstimates = !!network.scheduleAlways || (!!network.scheduleFallback && liveMissing);
   const scheduledVehicules = useScheduledVehicles({
     dataBase: network.dataBase,
     enabled: useEstimates,
     busTramPrefixes: network.busTramPrefixes || [],
   });
-  const vehicules = useEstimates ? scheduledVehicules : liveVehicules;
+  const vehicules = useMemo(
+    () => network.scheduleAlways
+      ? [...scheduledVehicules, ...liveVehicules]
+      : (useEstimates ? scheduledVehicules : liveVehicules),
+    [network.scheduleAlways, useEstimates, scheduledVehicules, liveVehicules],
+  );
   const nextStops = useNextStop(vehicules, network.dataBase);
   const allTraces = useTracesGeneric(network.dataBase);
 
@@ -273,7 +282,7 @@ export default function GenericApp({ network }) {
               filterChips={FILTER_CHIPS}
               toggleFilter={toggleFilter}
               lastUpdate={lastUpdate}
-              error={error || (useEstimates ? "Temps réel vide" : null)}
+              error={error || (useEstimates && !network.scheduleAlways ? "Temps réel vide" : null)}
               rtUnavailableMessage={
                 useEstimates
                   ? `⚠️ Temps réel ${network.operator} indisponible : positions estimées d'après les horaires théoriques.`
