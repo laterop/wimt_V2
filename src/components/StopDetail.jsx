@@ -254,6 +254,22 @@ export default function StopDetail({
         )}
       </div>
 
+      {/* Alerte : distinguer horaires théoriques et temps réel */}
+      {!showFiche && (
+        vehicules.length === 0 ? (
+          <div style={{ padding: "8px 16px", background: "#f59e0b1f", borderBottom: "0.5px solid #f59e0b55", display: "flex", gap: 8, alignItems: "flex-start", flexShrink: 0 }}>
+            <span style={{ fontSize: 12 }}>⚠️</span>
+            <span style={{ fontSize: 11, color: t.text, lineHeight: 1.45 }}>
+              <strong>Temps réel indisponible.</strong> Les heures ci dessous sont les horaires théoriques ; les retards et avances ne sont pas pris en compte.
+            </span>
+          </div>
+        ) : (
+          <div style={{ padding: "6px 16px", background: t.panelBg, borderBottom: `0.5px solid ${t.border}`, fontSize: 10, color: t.textHint, lineHeight: 1.45, flexShrink: 0 }}>
+            Heures théoriques. Le badge <span style={{ color: "#22c55e", fontWeight: 700 }}>● Temps réel</span> indique un véhicule localisé en direct.
+          </div>
+        )
+      )}
+
       {/* Liste passages / fiche horaire */}
       <div style={{ flex: 1, overflowY: "auto", background: t.bg }}>
         {showFiche ? (
@@ -435,7 +451,14 @@ function PassageRow({ p, t, isFirst, matchResult, stopName, onTrack }) {
           <div style={{ fontSize: 13, fontWeight: 600, color: t.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {p.headsign}
           </div>
-          <div style={{ fontSize: 10, color: t.textHint, marginTop: 2 }}>départ {p.dep}</div>
+          <div style={{ fontSize: 10, color: t.textHint, marginTop: 2, display: "flex", alignItems: "center", gap: 6 }}>
+            <span>départ {p.dep}</span>
+            {matchResult ? (
+              <span style={{ fontSize: 9, fontWeight: 700, color: "#22c55e", background: "#22c55e1a", borderRadius: 5, padding: "1px 5px" }}>● Temps réel</span>
+            ) : (
+              <span style={{ fontSize: 9, fontWeight: 600, color: t.textHint, border: `0.5px solid ${t.border}`, borderRadius: 5, padding: "0 5px" }}>Théorique</span>
+            )}
+          </div>
         </div>
         <div style={{ textAlign: "right", flexShrink: 0 }}>
           <div style={{ fontSize: 20, fontWeight: 700, color: minColor, lineHeight: 1 }}>{minLabel}</div>
