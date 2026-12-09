@@ -124,11 +124,19 @@ console.log(`${count} passages pour ${Object.keys(index).length} arrêts.`);
 // ── Écriture des fichiers par stop ────────────────────────────────────────────
 const seen_keys = {};
 for (const [stop_id, passages] of Object.entries(index)) {
-  const seen = new Set();
+  // Un même horaire (heure, ligne, destination) peut appartenir à plusieurs
+  // calendriers (ex. « Samedi » et un service exceptionnel du jour). On les
+  // fusionne en une seule entrée dont « s » liste tous les service_id ; ne
+  // garder que le premier faisait disparaître les passages des jours où seul
+  // l'autre calendrier roule.
+  const byKey = new Map();
   const deduped = [];
   for (const p of passages) {
     const key = `${p.dep}|${p.n}|${p.h}`;
-    if (!seen.has(key)) { seen.add(key); deduped.push(p); }
+    const prev = byKey.get(key);
+    if (!prev) { byKey.set(key, p); deduped.push(p); continue; }
+    const list = Array.isArray(prev.s) ? prev.s : [prev.s];
+    if (!list.includes(p.s)) prev.s = [...list, p.s];
   }
   deduped.sort((a, b) => a.dep.localeCompare(b.dep));
   // Ajouter les types de lignes qui desservent cet arrêt

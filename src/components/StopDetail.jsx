@@ -72,7 +72,10 @@ export default function StopDetail({
     const now = Math.floor(Date.now() / 1000);
     const results = [];
     for (const p of rawPassages) {
-      const active = activeIds ? activeIds.has(p.s) : isServiceActiveFallback(p.s);
+      const services = Array.isArray(p.s) ? p.s : [p.s];
+      const active = activeIds
+        ? services.some(id => activeIds.has(id))
+        : services.some(id => isServiceActiveFallback(id));
       if (!active) continue;
       const timestamps = depToTimestamps(p.dep);
       for (const ts of timestamps) {
@@ -132,7 +135,7 @@ export default function StopDetail({
     if (!line) return { line: null, dirs: [] };
 
     const filtered = rawPassages.filter(p =>
-      p.n === line && (activeIds ? activeIds.has(p.s) : true)
+      p.n === line && (activeIds ? (Array.isArray(p.s) ? p.s : [p.s]).some(id => activeIds.has(id)) : true)
     );
 
     const byDir = new Map();
