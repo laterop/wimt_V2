@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0b0d13" />
   <title>WimT — Where is my Transport</title>
   <meta name="description" content="Carte temps réel des trams et bus. Montpellier, Nîmes, Perpignan et liO en direct." />
   <meta property="og:title" content="WimT — Where is my Transport" />
@@ -15,6 +17,8 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
+      color-scheme: dark;
+      accent-color: #0074c9;
       --bg:        #0b0d13;
       --panel:     #13151e;
       --card:      #1a1d28;
@@ -28,6 +32,11 @@
       --brt:       #e87fa3;
       --bus:       #f59e0b;
       --soon:      #f59e0b;
+    }
+
+    html { scroll-padding-top: 72px; }
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
     }
 
     html, body {
@@ -71,8 +80,17 @@
       text-decoration: none; cursor: pointer; border: none;
       transition: opacity 0.15s, transform 0.1s;
     }
-    .btn:hover { opacity: 0.88; transform: translateY(-1px); }
-    .btn:active { transform: translateY(0); }
+    .btn:hover { opacity: 0.88; }
+    @media (prefers-reduced-motion: no-preference) {
+      .btn:hover { transform: translateY(-1px); }
+      .btn:active { transform: translateY(0); }
+    }
+
+    /* Focus clavier visible (WCAG 2.4.7) */
+    :where(a:any-link, button):focus-visible {
+      outline: 2px solid #3ea6e0;
+      outline-offset: 3px;
+    }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), var(--accent2));
       color: #fff;
@@ -110,7 +128,9 @@
     .hero-badge-dot {
       width: 6px; height: 6px; border-radius: 50%;
       background: #22c55e;
-      animation: pulse 2s infinite;
+      @media (prefers-reduced-motion: no-preference) {
+        animation: pulse 2s infinite;
+      }
     }
     @keyframes pulse {
       0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(34,197,94,0.4); }
@@ -123,7 +143,8 @@
     }
     .hero h1 span {
       background: linear-gradient(135deg, var(--accent), var(--accent2));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
     }
     .hero-sub {
       font-size: clamp(16px, 2.5vw, 20px);
@@ -176,13 +197,14 @@
       border-color: rgba(255,255,255,0.1);
     }
     .network-card.is-live:hover {
-      transform: translateY(-4px);
       border-color: rgba(255,255,255,0.18);
       background: #1e2233;
       box-shadow: 0 16px 40px rgba(0,0,0,0.35);
     }
-    .network-card.is-live:hover .network-badge {
-      transform: scale(1.06);
+    @media (prefers-reduced-motion: no-preference) {
+      .network-card.is-live:hover { transform: translateY(-4px); }
+      .network-card.is-live:hover .network-badge { transform: scale(1.06); }
+      .feature-card:hover { transform: translateY(-2px); }
     }
     .network-card.is-soon {
       opacity: 0.55;
@@ -249,7 +271,7 @@
       padding: 24px;
       transition: border-color 0.2s, transform 0.2s;
     }
-    .feature-card:hover { border-color: rgba(255,255,255,0.12); transform: translateY(-2px); }
+    .feature-card:hover { border-color: rgba(255,255,255,0.12); }
     .feature-icon {
       width: 44px; height: 44px; border-radius: 12px;
       display: flex; align-items: center; justify-content: center;
@@ -295,9 +317,10 @@
 <body>
 
   <!-- ── Navigation ── -->
-  <nav>
+  <header>
+  <nav aria-label="Principale">
     <a href="/" class="nav-logo">
-      <div class="nav-logo-icon">🚍</div>
+      <div class="nav-logo-icon" aria-hidden="true">🚍</div>
       <span class="nav-logo-text">WimT</span>
     </a>
     <div class="nav-links">
@@ -305,13 +328,16 @@
       <a href="#reseaux" class="btn btn-primary">Choisir un réseau →</a>
     </div>
   </nav>
+  </header>
+
+  <main>
 
   <!-- ── Hero ── -->
   <section class="hero">
-    <div class="hero-glow"></div>
+    <div class="hero-glow" aria-hidden="true"></div>
 
     <div class="hero-badge">
-      <span class="hero-badge-dot"></span>
+      <span class="hero-badge-dot" aria-hidden="true"></span>
       3 réseaux en direct
     </div>
 
@@ -341,7 +367,7 @@
       <a href="/carte/" class="network-card is-live" style="--net-grad: linear-gradient(135deg,#0074c9,#00b4d8); --net-glow: rgba(0,116,201,0.35); --net-accent: #3ea6e0;">
         <div class="network-top">
           <div class="network-badge"><span class="network-badge-mono">TAM</span></div>
-          <span class="network-status live"><span class="network-status-dot"></span>En direct</span>
+          <span class="network-status live"><span class="network-status-dot" aria-hidden="true"></span>En direct</span>
         </div>
         <div class="network-city">Montpellier</div>
         <div class="network-operator">Réseau TAM · tram, BusTram, bus</div>
@@ -354,7 +380,7 @@
       <a href="/carte/nimes/" class="network-card is-live" style="--net-grad: linear-gradient(135deg,#e8590c,#ff9a3c); --net-glow: rgba(232,89,12,0.35); --net-accent: #ff9a3c;">
         <div class="network-top">
           <div class="network-badge"><span class="network-badge-mono">TAN</span></div>
-          <span class="network-status live"><span class="network-status-dot"></span>En direct</span>
+          <span class="network-status live"><span class="network-status-dot" aria-hidden="true"></span>En direct</span>
         </div>
         <div class="network-city">Nîmes</div>
         <div class="network-operator">Réseau Tango · bus, BusTram</div>
@@ -367,7 +393,7 @@
       <a href="/carte/perpignan/" class="network-card is-live" style="--net-grad: linear-gradient(135deg,#7c3aed,#c084fc); --net-glow: rgba(124,58,237,0.3); --net-accent: #c084fc;">
         <div class="network-top">
           <div class="network-badge"><span class="network-badge-mono">SNK</span></div>
-          <span class="network-status live"><span class="network-status-dot"></span>En direct</span>
+          <span class="network-status live"><span class="network-status-dot" aria-hidden="true"></span>En direct</span>
         </div>
         <div class="network-city">Perpignan</div>
         <div class="network-operator">Réseau Sankéo · bus</div>
@@ -380,7 +406,7 @@
       <a href="/carte/lio/" class="network-card is-live" style="--net-grad: linear-gradient(135deg,#00965e,#4ade80); --net-glow: rgba(0,150,94,0.35); --net-accent: #4ade80;">
         <div class="network-top">
           <div class="network-badge"><span class="network-badge-mono">liO</span></div>
-          <span class="network-status live"><span class="network-status-dot"></span>En direct</span>
+          <span class="network-status live"><span class="network-status-dot" aria-hidden="true"></span>En direct</span>
         </div>
         <div class="network-city">Occitanie</div>
         <div class="network-operator">Réseau liO · cars interurbains</div>
@@ -401,22 +427,22 @@
 
     <div class="features-grid">
       <div class="feature-card">
-        <div class="feature-icon" style="background:rgba(59,142,234,0.15);">🗺️</div>
+        <div aria-hidden="true" class="feature-icon" style="background:rgba(59,142,234,0.15);">🗺️</div>
         <div class="feature-title">Carte live</div>
         <div class="feature-desc">Positions de tous les véhicules actualisées toutes les 8 secondes. Marqueurs directionnels avec cône de vision.</div>
       </div>
       <div class="feature-card">
-        <div class="feature-icon" style="background:rgba(0,116,201,0.15);">📊</div>
+        <div aria-hidden="true" class="feature-icon" style="background:rgba(0,116,201,0.15);">📊</div>
         <div class="feature-title">Diagrammes de lignes</div>
         <div class="feature-desc">Vue thermomètre style intérieur tram : tous les véhicules d'une ligne positionnés sur leur séquence d'arrêts.</div>
       </div>
       <div class="feature-card">
-        <div class="feature-icon" style="background:rgba(245,158,11,0.15);">📍</div>
+        <div aria-hidden="true" class="feature-icon" style="background:rgba(245,158,11,0.15);">📍</div>
         <div class="feature-title">Prochains passages</div>
         <div class="feature-desc">Cherchez un arrêt et voyez les prochains trams ou bus, avec la distance réelle du véhicule à votre arrêt.</div>
       </div>
       <div class="feature-card">
-        <div class="feature-icon" style="background:rgba(34,197,94,0.12);">⚡</div>
+        <div aria-hidden="true" class="feature-icon" style="background:rgba(34,197,94,0.12);">⚡</div>
         <div class="feature-title">Open data</div>
         <div class="feature-desc">Données GTFS-RT publiques. Aucun compte requis, 100% open source.</div>
       </div>
@@ -446,6 +472,8 @@
       </div>
     </div>
   </div>
+
+  </main>
 
   <!-- ── Footer ── -->
   <footer>

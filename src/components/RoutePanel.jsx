@@ -112,7 +112,7 @@ export default function RoutePanel({
   const STOP_W = 88; // px par arrêt (largeur minimale)
 
   return (
-    <div style={{
+    <div className="wimt-slide-up" style={{
       position: "absolute", bottom: 0, left: 0, right: 0, zIndex: 1100,
       background: t.panelBg,
       borderRadius: "18px 18px 0 0",
@@ -120,10 +120,8 @@ export default function RoutePanel({
       border: `0.5px solid ${t.border}`,
       display: "flex", flexDirection: "column",
       height: panelHeight,
-      animation: "slideUp 0.25s ease",
     }}>
       <style>{`
-        @keyframes slideUp { from { transform: translateY(100%); opacity:0 } to { transform: translateY(0); opacity:1 } }
         .wimt-route-scroll::-webkit-scrollbar { height: 0; }
         .wimt-route-scroll { scrollbar-width: none; }
       `}</style>
@@ -180,7 +178,7 @@ export default function RoutePanel({
           </div>
         )}
 
-        <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: t.textHint, fontSize: 20, padding: 0, lineHeight: 1, flexShrink: 0 }}>×</button>
+        <button onClick={onClose} aria-label="Fermer" style={{ background: "none", border: "none", cursor: "pointer", color: t.textHint, fontSize: 20, padding: 0, lineHeight: 1, flexShrink: 0, minWidth: 24, minHeight: 24 }}>×</button>
       </div>
 
       {/* ── Diagramme horizontal ── */}

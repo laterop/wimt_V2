@@ -218,11 +218,7 @@ function LineThermometre({ lineKey, vehicles, nextStops, theme: t, onVehicleClic
 export default function ThermometresPanel({ theme: t, vehicules, nextStops, onVehicleClick }) {
   // Grouper les véhicules par ligne, triés trams d'abord puis bus
   const groupedLines = useMemo(() => {
-    const map = {};
-    for (const v of vehicules) {
-      if (!map[v.route_short_name]) map[v.route_short_name] = [];
-      map[v.route_short_name].push(v);
-    }
+    const map = Object.groupBy(vehicules, v => v.route_short_name);
     // Trier : trams (1-5) d'abord, BusTram (A), puis bus numériques
     return Object.entries(map).sort(([a, va], [b, vb]) => {
       const typeOrder = { tram: 0, bustram: 1, bus: 2 };

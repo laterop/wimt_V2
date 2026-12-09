@@ -101,7 +101,7 @@ export default function LineDrawer({ t, dataBase = "", line, vehicules = [], nex
           </div>
           <div style={{ fontSize: 10, color: t.textSub }}>{lineVehicles.length} véhicule{lineVehicles.length > 1 ? "s" : ""}</div>
         </div>
-        <button onClick={onClose}
+        <button onClick={onClose} aria-label="Fermer"
           style={{ background: "none", border: "none", cursor: "pointer", color: t.textHint, fontSize: 20, padding: 0, lineHeight: 1 }}>×</button>
       </div>
 

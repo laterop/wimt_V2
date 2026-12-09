@@ -178,8 +178,7 @@ routes.forEach(route => {
     });
     if (!best) return [];
     const sts = (stopTimesByTrip.get(best.trip_id) || [])
-      .slice()
-      .sort((a, b) => parseInt(a.stop_sequence) - parseInt(b.stop_sequence));
+      .toSorted((a, b) => parseInt(a.stop_sequence) - parseInt(b.stop_sequence));
     return sts.map(st => {
       const stop = stopsMap.get(st.stop_id);
       if (!stop || !stop.stop_lat) return null;

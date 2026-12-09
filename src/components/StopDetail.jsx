@@ -161,7 +161,7 @@ export default function StopDetail({
           .sort(([h1], [h2]) => h1 - h2)
           .map(([h, mins]) => ({
             h,
-            mins: [...mins].sort((a, b) => a - b).map(m => ({
+            mins: mins.toSorted((a, b) => a - b).map(m => ({
               m, isNext: isToday && (h % 24) * 60 + m >= nowMinuteOfDay,
             })),
           })),
@@ -249,7 +249,7 @@ export default function StopDetail({
           📅 Fiche
         </button>
         {onClose && (
-          <button onClick={onClose}
+          <button onClick={onClose} aria-label="Fermer"
             style={{ background: "none", border: "none", cursor: "pointer", color: t.textHint, fontSize: 20, padding: 0, lineHeight: 1 }}>×</button>
         )}
       </div>
@@ -328,6 +328,7 @@ function FicheHoraire({ t, stopLines, ficheLine, setFicheLine, ficheDate, setFic
           onClick={() => setFicheDate(addDaysStr(ficheDate, -1))}
           disabled={!ficheDateBounds || ficheDate <= ficheDateBounds.min}
           style={{ width: 26, height: 26, borderRadius: 8, border: `0.5px solid ${t.border}`, background: t.cardBg, color: t.textSub, cursor: "pointer", fontSize: 13 }}
+          aria-label="Jour précédent"
         >‹</button>
 
         <div style={{ flex: 1, textAlign: "center" }}>
@@ -335,6 +336,7 @@ function FicheHoraire({ t, stopLines, ficheLine, setFicheLine, ficheDate, setFic
           {ficheDateBounds && (
             <input
               type="date"
+              aria-label="Choisir la date de la fiche horaire"
               value={isoDate(ficheDate)}
               min={isoDate(ficheDateBounds.min)}
               max={isoDate(ficheDateBounds.max)}
@@ -348,6 +350,7 @@ function FicheHoraire({ t, stopLines, ficheLine, setFicheLine, ficheDate, setFic
           onClick={() => setFicheDate(addDaysStr(ficheDate, 1))}
           disabled={!ficheDateBounds || ficheDate >= ficheDateBounds.max}
           style={{ width: 26, height: 26, borderRadius: 8, border: `0.5px solid ${t.border}`, background: t.cardBg, color: t.textSub, cursor: "pointer", fontSize: 13 }}
+          aria-label="Jour suivant"
         >›</button>
       </div>
 

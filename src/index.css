@@ -8,3 +8,45 @@ html, body, #root {
   height: 100%;
   overflow: hidden;
 }
+
+/* Thème : color-scheme suit le choix clair/sombre de l'appli (posé sur <html>
+   par App/GenericApp) pour que barres de défilement, champs date, etc.
+   s'accordent au thème. "dark" par défaut, comme l'appli. */
+:root {
+  color-scheme: dark;
+  accent-color: #0074c9;
+}
+
+/* Indicateur de focus clavier visible et contrasté (WCAG 2.4.7) */
+:where(a:any-link, button, input, select, [tabindex]):focus-visible {
+  outline: 2px solid #3ea6e0;
+  outline-offset: 2px;
+}
+
+/* Champs de recherche : le contour de focus est porté par le conteneur */
+.wimt-search input { outline: none; }
+.wimt-search:has(input:focus-visible) {
+  outline: 2px solid #3ea6e0;
+  outline-offset: 2px;
+}
+
+/* Dialog modal natif (Réglages) */
+.wimt-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.wimt-dialog:modal { overscroll-behavior: contain; }
+.wimt-dialog h1, .wimt-dialog p { margin: 0; }
+
+/* Panneau de ligne : glisse depuis le bas, sauf si l'utilisateur
+   préfère limiter les animations */
+@keyframes wimt-slide-up {
+  from { translate: 0 100%; opacity: 0; }
+  to   { translate: 0 0;    opacity: 1; }
+}
+.wimt-slide-up {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: wimt-slide-up 0.25s ease;
+  }
+}
