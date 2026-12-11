@@ -10,6 +10,7 @@ import { mergeStopsByProximity } from "./lib/mergeStops.js";
 import { getTheme } from "./theme";
 import SplashScreen from "./components/SplashScreen";
 import SettingsPanel from "./components/SettingsPanel";
+import TabBar from "./components/TabBar";
 import { matchLines, vehicleMatchesSearch } from "./lib/matchLines";
 
 // ── Lazy imports : chaque onglet charge son code à la première visite ──────────
@@ -300,30 +301,15 @@ export default function WimT() {
       </div>
 
       {/* ── Tab bar ── */}
-      <nav style={{ display: "flex", background: t.panelBg, borderTop: `0.5px solid ${t.border}`, flexShrink: 0, zIndex: 20 }}>
-        {TABS.map(tab => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              style={{
-                flex: 1, display: "flex", flexDirection: "column", alignItems: "center",
-                gap: 3, padding: "8px 0 10px", background: "none", border: "none",
-                cursor: "pointer", color: isActive ? t.accent : t.textHint,
-                fontSize: 10, fontFamily: "'Inter',system-ui,sans-serif", fontWeight: isActive ? 600 : 400,
-                transition: "color 0.15s",
-              }}
-            >
-              {tab.id === "thermo"
-                ? <ThermomIcon active={isActive} color={t.accent} />
-                : <TabIcon d={tab.icon} active={isActive} color={t.accent} />
-              }
-              {tab.label}
-            </button>
-          );
-        })}
-      </nav>
+      <TabBar
+        tabs={TABS}
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        theme={t}
+        renderIcon={(tab, isActive) => tab.id === "thermo"
+          ? <ThermomIcon active={isActive} color={t.accent} />
+          : <TabIcon d={tab.icon} active={isActive} color={t.accent} />}
+      />
 
       {/* Stats flottantes (Live uniquement) */}
       {isLiveTab && (
