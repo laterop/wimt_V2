@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { BASE } from "../base.js";
 import { TYPE_ORDER } from "../lib/stopSchedule.js";
 import StopDetail from "./StopDetail.jsx";
-import { Icon, typeLabel } from "./ui";
+import { Icon, typeLabel, StopListSkeleton } from "./ui";
 
 // ─── Cache ────────────────────────────────────────────────────────────────────
 // Clé par dataBase ("" pour Montpellier à la racine, "nimes/", "lio/", ...)
@@ -20,7 +20,7 @@ async function loadMeta(dataBase) {
 
 export default function ArretPanel({ theme: t, vehicules = [], nextStops = new Map(), onTrackVehicle, dataBase = "" }) {
   const [query, setQuery]               = useState("");
-  const [allMeta, setAllMeta]           = useState([]);     // [{name, entries:[{id,lat,lon,types}]}]
+  const [allMeta, setAllMeta]           = useState(null);   // [{name, entries:[{id,lat,lon,types}]}], null tant que stop-meta.json charge
   const [suggestions, setSuggestions]   = useState([]);
   const [showDrop, setShowDrop]         = useState(false);
   const [selectedGroup, setSelectedGroup] = useState(null);
@@ -34,7 +34,7 @@ export default function ArretPanel({ theme: t, vehicules = [], nextStops = new M
     if (selectedGroup) {
       const q = query.trim().toLowerCase();
       if (q.length < 2) { setSuggestions([]); return; }
-      const res = allMeta.filter(m => m.name.toLowerCase().includes(q)).slice(0, 8);
+      const res = (allMeta || []).filter(m => m.name.toLowerCase().includes(q)).slice(0, 8);
       setSuggestions(res);
     } else {
       setSuggestions([]);
@@ -43,6 +43,7 @@ export default function ArretPanel({ theme: t, vehicules = [], nextStops = new M
 
   // Liste filtrée (utilisée quand aucun arrêt sélectionné)
   const filteredList = useMemo(() => {
+    if (!allMeta) return null;
     let list = allMeta;
     if (listTypeFilter) {
       list = list.filter(m => m.entries.some(e => e.types.includes(listTypeFilter)));
@@ -135,7 +136,7 @@ export default function ArretPanel({ theme: t, vehicules = [], nextStops = new M
 
       {/* ── Contenu ── */}
       {!selectedGroup ? (
-        <StopList stops={filteredList} onSelect={selectGroup} />
+        filteredList ? <StopList stops={filteredList} onSelect={selectGroup} /> : <StopListSkeleton />
       ) : (
         <StopDetail
           t={t}

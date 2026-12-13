@@ -161,7 +161,7 @@ export default function GenericApp({ network }) {
       <div className="app-body">
 
         <div className="app-panel" hidden={isLiveTab}>
-          <Suspense fallback={<TabLoader />}>
+          <Suspense fallback={<TabLoader kind={activeTab} />}>
             {activeTab === "thermo" && (
               <ThermometresPanel
                 vehicules={vehicules}

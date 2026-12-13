@@ -7,7 +7,7 @@ import {
   depToTimestamps, isServiceActiveFallback, activeServiceIdsNow, findVehicle,
   TYPE_CONFIG, TYPE_ORDER,
 } from "../lib/stopSchedule.js";
-import { Icon, LineBadge } from "./ui";
+import { Icon, LineBadge, PassagesSkeleton } from "./ui";
 
 // ─── StopDetail ──────────────────────────────────────────────────────────────
 // Vue détaillée d'un arrêt (mini-carte, prochains passages en direct, fiche
@@ -257,7 +257,7 @@ export default function StopDetail({
             ficheData={ficheData}
           />
         ) : loading && passages.length === 0 ? (
-          <div className="empty">Chargement des prochains passages…</div>
+          <PassagesSkeleton />
         ) : passages.length === 0 ? (
           <div className="empty">
             <Icon name="clock" size={28} strokeWidth={1.5} />

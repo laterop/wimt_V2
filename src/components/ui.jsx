@@ -114,6 +114,150 @@ export const TABS = [
   { id: "about",  label: "Infos",  icon: "info" },
 ];
 
-export function TabLoader() {
-  return <div className="tab-loader">Chargement…</div>;
+// ── Squelettes de chargement ────────────────────────────────────────────────
+// Ils reprennent les classes du rendu final avec un texte factice rendu
+// transparent (.skel-text) : hauteurs de ligne, marges et pastilles sont donc
+// exactement celles du contenu réel, et rien ne bouge quand il arrive.
+
+/** Texte factice : sa longueur donne la largeur de la barre. */
+export function SkelText({ children, className = "" }) {
+  return <span className={`skel-text ${className}`}>{children}</span>;
+}
+
+/** Message lu par les lecteurs d'écran pendant que le squelette est affiché. */
+function SkelLabel({ children = "Chargement…" }) {
+  return <span className="sr-only">{children}</span>;
+}
+
+const STOP_NAMES = ["Comédie", "Gare Saint-Roch", "Place de l'Europe", "Corum", "Port Marianne",
+  "Antigone", "Rives du Lez", "Odysseum", "Mosson", "Saint-Denis", "Hôtel de Ville", "Louis Blanc"];
+
+/** Liste des arrêts (onglet Arrêt) pendant le chargement de stop-meta.json. */
+export function StopListSkeleton() {
+  return (
+    <div className="stoplist" aria-busy="true">
+      <SkelLabel>Chargement des arrêts…</SkelLabel>
+      <div className="stoplist-count kicker" aria-hidden="true"><SkelText>673 arrêts</SkelText></div>
+      {STOP_NAMES.map((name, i) => (
+        <div key={name} className="row-btn" aria-hidden="true">
+          <span className="name ellipsis"><SkelText>{name}</SkelText></span>
+          <span className="ttags">
+            <SkelText className="ttag">{i % 3 ? "Bus" : "Tram"}</SkelText>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Prochains passages d'un arrêt pendant le chargement de stops/<id>.json. */
+export function PassagesSkeleton() {
+  return (
+    <div aria-busy="true">
+      <SkelLabel>Chargement des prochains passages…</SkelLabel>
+      {["Odysseum", "Mosson", "Gare Saint-Roch", "Port Marianne"].map((dest, i) => (
+        <div key={dest} className="dep" aria-hidden="true">
+          <div className="dep-main">
+            <span className="badge badge--md is-square skel-block" />
+            <div className="dep-text">
+              <div className="dep-dest"><SkelText>{dest}</SkelText></div>
+              <div className="dep-sub"><SkelText className="mono">12:34</SkelText></div>
+            </div>
+            <div className="dep-time">
+              <b className="skel-text">{12 + i * 9}</b>
+              <small className="skel-text">min</small>
+            </div>
+          </div>
+          <div className="dep-wait"><SkelText>Véhicule pas encore localisé sur le réseau</SkelText></div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Tableau d'affichage de l'écran d'entrée pendant la lecture du flux.
+ * rows : libellés des lignes du tableau final (Trams, BusTram, Bus…).
+ */
+export function BoardSkeleton({ rows }) {
+  return (
+    <>
+      <SkelLabel>Connexion au réseau…</SkelLabel>
+      <div className="board-head" aria-hidden="true">
+        <SkelText>En service</SkelText>
+        <SkelText className="mono">29 lignes</SkelText>
+      </div>
+      {rows.map(label => (
+        <div key={label} className="board-row" aria-hidden="true">
+          <SkelText className="ttag">{label}</SkelText>
+          <SkelText className="mono">00</SkelText>
+        </div>
+      ))}
+    </>
+  );
+}
+
+/**
+ * Repli des onglets chargés à la demande (React.lazy). Le squelette reprend la
+ * structure de l'onglet attendu ; la carte garde simplement son fond.
+ */
+export function TabLoader({ kind = "map" }) {
+  if (kind === "arret") {
+    return (
+      <div className="arret" aria-busy="true">
+        <div className="arret-top" aria-hidden="true">
+          <div className="field"><Icon name="search" size={16} strokeWidth={2} /><SkelText>Rechercher un arrêt</SkelText></div>
+          <div className="seg skel-seg" />
+        </div>
+        <StopListSkeleton />
+      </div>
+    );
+  }
+  if (kind === "thermo") {
+    return (
+      <div className="tab-skel" aria-busy="true">
+        <SkelLabel />
+        <div className="panel-head" aria-hidden="true">
+          <SkelText className="kicker">Plans de ligne</SkelText>
+          <h2><SkelText>Lignes en service</SkelText></h2>
+          <div className="meta"><SkelText>29 lignes · 89 véhicules</SkelText></div>
+        </div>
+        <div className="panel-scroll" aria-hidden="true">
+          {[0, 1, 2].map(i => (
+            <div key={i} className="thermo-line">
+              <div className="thermo-head">
+                <span className="badge badge--md is-round skel-block" />
+                <SkelText className="ttag">Tramway</SkelText>
+                <SkelText className="thermo-count">4 véh.</SkelText>
+              </div>
+              <div className="thermo-dir"><div className="hstrip skel-strip" /></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  if (kind === "about") {
+    return (
+      <div className="about" aria-busy="true">
+        <SkelLabel />
+        <div className="about-inner" aria-hidden="true">
+          <div className="about-hero">
+            <span className="logo logo--lg skel-block" />
+            <div>
+              <h2><SkelText>WimT</SkelText></h2>
+              <SkelText className="kicker">Where is my TaM</SkelText>
+            </div>
+          </div>
+          {[0, 1].map(i => (
+            <div key={i} className="about-sec">
+              <SkelText className="kicker">À propos</SkelText>
+              <p><SkelText>WimT affiche en direct la position des trams et des bus du réseau, à partir des données ouvertes publiées par l'exploitant.</SkelText></p>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  return <div className="tab-loader" aria-busy="true"><SkelLabel /></div>;
 }
