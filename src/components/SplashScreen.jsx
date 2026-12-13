@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import protobuf from "protobufjs";
-import { Logo } from "./ui";
+import { Logo, BoardSkeleton } from "./ui";
 import { BASE } from "../base.js";
 
 // Tente de charger les stats live depuis le proxy Cloudflare
@@ -95,7 +95,7 @@ export default function SplashScreen({ onEnter }) {
 
         <div className="board" aria-live="polite">
           {loading ? (
-            <div className="board-msg">Connexion au réseau{dots}</div>
+            <BoardSkeleton rows={["Trams", "BusTram", "Bus"]} />
           ) : stats === null ? (
             <div className="board-msg">
               <span className="dot is-late" aria-hidden="true" />

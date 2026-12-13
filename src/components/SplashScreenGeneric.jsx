@@ -4,7 +4,7 @@
 
 import { useState, useEffect } from "react";
 import protobuf from "protobufjs";
-import { Logo } from "./ui";
+import { Logo, BoardSkeleton } from "./ui";
 import { BASE } from "../base.js";
 
 // Même décodage que useVehiclesGeneric : JSON direct (Nîmes) ou GTFS-RT
@@ -75,7 +75,7 @@ export default function SplashScreenGeneric({ onEnter, network }) {
 
         <div className="board" aria-live="polite">
           {loading ? (
-            <div className="board-msg">Connexion au réseau{dots}</div>
+            <BoardSkeleton rows={network.scheduleAlways ? ["Scolaires en direct", "Lignes régulières"] : ["Bus"]} />
           ) : stats === null ? (
             <div className="board-msg is-top">
               <span className="dot is-late" aria-hidden="true" />

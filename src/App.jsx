@@ -156,7 +156,7 @@ export default function WimT() {
 
         {/* Panneau plein écran (tous les onglets hors carte) */}
         <div className="app-panel" hidden={isLiveTab}>
-          <Suspense fallback={<TabLoader />}>
+          <Suspense fallback={<TabLoader kind={activeTab} />}>
             {activeTab === "thermo" && (
               <ThermometresPanel
                 vehicules={vehicules}

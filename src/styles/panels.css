@@ -204,6 +204,8 @@
 .stop-plate-text { flex: 1; min-width: 0; }
 .stop-plate-name { font-size: var(--fs-lg); font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
 .stop-plate-meta { font-size: var(--fs-xxs); color: var(--on-plate-2); margin-top: 2px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
+/* Ligne vide avant le premier chargement : on garde sa hauteur pour que la plaque ne grandisse pas */
+.stop-plate-meta:empty::before { content: "\00a0"; }
 .stop-plate .close-btn { color: var(--on-plate-2); }
 .stop-plate .close-btn:hover { color: var(--on-plate); }
 .plate-btn {
@@ -369,3 +371,38 @@
 /* Prévisionnel sur le tableau d'affichage */
 .ttag--planned::before { background: none; border: 2px solid var(--warn); width: 6px; height: 6px; }
 .board-planned { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--warn); }
+
+/* ── Squelettes de chargement ───────────────────────────────────────────── */
+/* Le texte factice garde la métrique du vrai texte (même classe parente) ;
+   seule sa couleur disparaît derrière une barre. Pas de dégradé : une simple
+   pulsation d'opacité, et seulement si l'utilisateur accepte les animations. */
+:root { --skel: color-mix(in srgb, var(--ink) 11%, transparent); }
+.skel-text {
+  color: transparent !important;
+  background: var(--skel);
+  border-radius: var(--r);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  user-select: none;
+  /* Toujours la police du texte courant : un texte factice en Overpass Mono
+     déclencherait le téléchargement de cette police pendant le chargement,
+     en concurrence avec les données (+500 ms mesurées en Slow 4G). */
+  font-family: var(--font) !important;
+}
+.skel-text::before { visibility: hidden; }
+.skel-block { background: var(--skel) !important; color: transparent !important; }
+.skel-seg { height: 34px; border-color: var(--skel); }
+/* Plan de ligne : seulement le rail, à sa hauteur réelle dans .hstrip */
+.skel-strip::before { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--rail-y) - 3px); height: 6px; background: var(--skel); }
+.board-row .skel-text.ttag { flex: 0 1 auto; margin-right: auto; }
+.board, .stop-plate { --skel: color-mix(in srgb, var(--on-plate) 14%, transparent); }
+.tab-skel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+:where(.skel-text, .skel-block, .skel-seg, .skel-strip) {
+  @media (prefers-reduced-motion: no-preference) { animation: wimt-skel 1.4s ease-in-out infinite; }
+}
+@keyframes wimt-skel { 50% { opacity: 0.5; } }
+
+/* Texte réservé aux lecteurs d'écran */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
