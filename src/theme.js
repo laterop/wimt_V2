@@ -1,19 +1,24 @@
+// Thème de l'appli. Les couleurs d'interface vivent dans src/styles/tokens.css
+// (variables CSS, bascule via <html data-theme>). Ici ne restent que les
+// valeurs dont JavaScript a besoin : fond de carte et couleur de la barre
+// d'adresse mobile.
 const CARTO_KEY = import.meta.env.VITE_CARTO_KEY;
+
 export function getTheme(isDark) {
   return {
     isDark,
-    bg:            isDark ? "#0f1117"  : "#eef1f7",
-    panelBg:       isDark ? "#16181f"  : "#ffffff",
-    cardBg:        isDark ? "#1e2130"  : "#f4f6fb",
-    inputBg:       isDark ? "#1e2130"  : "#f0f2f8",
-    border:        isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.07)",
-    borderStrong:  isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.12)",
-    text:          isDark ? "#f0f2f7"  : "#0f172a",
-    textSub:       isDark ? "#7a7f94"  : "#64748b",
-    textHint:      isDark ? "#4a4f62"  : "#94a3b8",
-    mapTile:       isDark
+    // meta theme-color : même teinte que le bandeau d'en-tête
+    chrome: "#141414",
+    mapTile: isDark
       ? `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`
       : `https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`,
-    accent: "#0074c9",
   };
+}
+
+/** Pose le thème sur <html> : variables CSS, color-scheme natif, barre d'adresse. */
+export function applyTheme(theme) {
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  root.style.colorScheme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#141414");
 }

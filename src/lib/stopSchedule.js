@@ -149,9 +149,9 @@ export function findVehicle(vehicules, nextStops, passage, stopId) {
 }
 
 export const TYPE_CONFIG = {
-  tram: { label: "Tram", icon: "🚊", color: "#3b8eea", bg: "rgba(59,142,234,0.12)" },
-  brt:  { label: "BusTram",  icon: "🚌", color: "#e87fa3", bg: "rgba(232,127,163,0.12)" },
-  bus:  { label: "Bus",  icon: "🚌", color: "#fbbf24", bg: "rgba(251,191,36,0.12)" },
+  tram: { label: "Tram",    color: "var(--tram)" },
+  brt:  { label: "BusTram", color: "var(--bustram)" },
+  bus:  { label: "Bus",     color: "var(--bus)" },
 };
 
 export const TYPE_ORDER = ["tram", "brt", "bus"];

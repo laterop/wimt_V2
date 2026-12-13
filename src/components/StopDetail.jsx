@@ -7,6 +7,7 @@ import {
   depToTimestamps, isServiceActiveFallback, activeServiceIdsNow, findVehicle,
   TYPE_CONFIG, TYPE_ORDER,
 } from "../lib/stopSchedule.js";
+import { Icon, LineBadge } from "./ui";
 
 // ─── StopDetail ──────────────────────────────────────────────────────────────
 // Vue détaillée d'un arrêt (mini-carte, prochains passages en direct, fiche
@@ -172,7 +173,7 @@ export default function StopDetail({
 
   const stopIcon = L.divIcon({
     className: "",
-    html: `<div style="width:16px;height:16px;border-radius:50%;background:#0074c9;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,116,201,0.5);"></div>`,
+    html: `<div class="stop-pin"></div>`,
     iconSize: [16, 16], iconAnchor: [8, 8],
   });
 
@@ -184,81 +185,69 @@ export default function StopDetail({
   if (!group || !entry) return null;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden", background: t.bg }}>
+    <div className="stop">
 
       {/* Sélecteur de type (tram / bus) si plusieurs types disponibles */}
       {availableTypes.length > 1 && (
-        <div style={{ display: "flex", gap: 6, padding: "10px 14px 6px", background: t.panelBg, borderBottom: `0.5px solid ${t.border}`, flexShrink: 0 }}>
-          {availableTypes.map(type => {
-            const tc = TYPE_CONFIG[type];
-            const isActive = activeType === type;
-            return (
-              <button key={type} onClick={() => switchType(type)}
-                style={{ flex: 1, padding: "7px 6px", borderRadius: 10, border: `1.5px solid ${isActive ? tc.color : t.border}`, background: isActive ? tc.bg : "transparent", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 5, fontFamily: "'Inter',system-ui,sans-serif", transition: "all 0.15s" }}>
-                <span style={{ fontSize: 13 }}>{tc.icon}</span>
-                <span style={{ fontSize: 12, fontWeight: isActive ? 700 : 400, color: isActive ? tc.color : t.textSub }}>{tc.label}</span>
+        <div className="stop-types">
+          <div className="seg" role="group" aria-label="Quai">
+            {availableTypes.map(type => (
+              <button key={type} type="button" aria-pressed={activeType === type} onClick={() => switchType(type)}>
+                <span className={`ttag ttag--${type} is-inherit`}>{TYPE_CONFIG[type].label}</span>
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
       )}
 
       {/* Mini-carte */}
       {showMiniMap && (
-        <div style={{ height: 160, flexShrink: 0 }}>
-          <MapContainer center={[entry.lat, entry.lon]} zoom={15}
-            style={{ height: "100%", width: "100%" }} ref={mapRef} zoomControl={false}>
+        <div className="stop-map">
+          <MapContainer center={[entry.lat, entry.lon]} zoom={15} ref={mapRef} zoomControl={false}>
             <TileLayer attribution="&copy; OpenStreetMap contributors &copy; CARTO" url={t.mapTile} />
             {allEntries.filter(e => e.id !== entry.id).map(e => (
               <CircleMarker key={e.id} center={[e.lat, e.lon]} radius={5}
-                fillColor={e.types.includes("tram") ? "#3b8eea" : "#fbbf24"} color="#fff" weight={1.5} fillOpacity={0.8}
+                fillColor={e.types.includes("tram") ? "#5b9cf0" : "#f2b33d"} color="#fff" weight={1.5} fillOpacity={0.9}
                 eventHandlers={{ click: () => onSwitchEntry?.(e) }}>
-                <Popup><span style={{ fontSize: 11, fontFamily: "'Inter',system-ui,sans-serif" }}>{group.name} ({e.types.join("/")})</span></Popup>
+                <Popup><div className="popup-simple"><strong>{group.name}</strong><span>{e.types.join(" / ")}</span></div></Popup>
               </CircleMarker>
             ))}
             <Marker position={[entry.lat, entry.lon]} icon={stopIcon}>
-              <Popup><strong style={{ fontFamily: "'Inter',system-ui,sans-serif" }}>{group.name}</strong></Popup>
+              <Popup><div className="popup-simple"><strong>{group.name}</strong></div></Popup>
             </Marker>
           </MapContainer>
         </div>
       )}
 
-      {/* Header arrêt */}
-      <div style={{ padding: "10px 16px", background: t.panelBg, borderBottom: `0.5px solid ${t.border}`, display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-        {activeType && TYPE_CONFIG[activeType] && (
-          <div style={{ width: 8, height: 8, borderRadius: "50%", background: TYPE_CONFIG[activeType].color, flexShrink: 0 }}></div>
-        )}
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 14, fontWeight: 700, color: t.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{group.name}</div>
-          <div style={{ fontSize: 10, color: t.textSub, marginTop: 1 }}>
-            {loading ? "Chargement..." : loadedAt ? `Horaires du ${loadedAt.toLocaleDateString("fr-FR", { weekday: "long" })}` : ""}
+      {/* Plaque de l'arrêt */}
+      <div className="stop-plate">
+        <div className="stop-plate-text">
+          <div className="stop-plate-name ellipsis">{group.name}</div>
+          <div className="stop-plate-meta">
+            {loading ? "Chargement…" : loadedAt ? `Horaires du ${loadedAt.toLocaleDateString("fr-FR", { weekday: "long" })}` : ""}
           </div>
         </div>
         <button
+          type="button"
+          className="plate-btn"
+          aria-pressed={showFiche}
           onClick={() => { setShowFiche(v => !v); if (!ficheDate) setFicheDate(pickDefaultDate(serviceDates)); }}
           title="Fiche horaire"
-          style={{
-            display: "flex", alignItems: "center", gap: 5, padding: "6px 10px", borderRadius: 10,
-            border: `1.5px solid ${showFiche ? t.accent : t.border}`,
-            background: showFiche ? `${t.accent}18` : "transparent",
-            color: showFiche ? t.accent : t.textSub,
-            cursor: "pointer", fontSize: 11, fontWeight: 600, flexShrink: 0,
-            fontFamily: "'Inter',system-ui,sans-serif",
-          }}
         >
-          📅 Fiche
+          <Icon name="calendar" size={14} strokeWidth={2} />
+          Fiche
         </button>
         {onClose && (
-          <button onClick={onClose} aria-label="Fermer"
-            style={{ background: "none", border: "none", cursor: "pointer", color: t.textHint, fontSize: 20, padding: 0, lineHeight: 1 }}>×</button>
+          <button type="button" className="close-btn" onClick={onClose} aria-label="Fermer l'arrêt">
+            <Icon name="close" />
+          </button>
         )}
       </div>
 
-      {/* Liste passages / fiche horaire */}
-      <div style={{ flex: 1, overflowY: "auto", background: t.bg }}>
+      {/* Départs / fiche horaire */}
+      <div className="stop-body">
         {showFiche ? (
           <FicheHoraire
-            t={t}
             stopLines={stopLines}
             ficheLine={ficheLine}
             setFicheLine={setFicheLine}
@@ -268,11 +257,11 @@ export default function StopDetail({
             ficheData={ficheData}
           />
         ) : loading && passages.length === 0 ? (
-          <div style={{ padding: "40px 20px", textAlign: "center", color: t.textHint, fontSize: 13 }}>Chargement des prochains passages...</div>
+          <div className="empty">Chargement des prochains passages…</div>
         ) : passages.length === 0 ? (
-          <div style={{ padding: "36px 20px", textAlign: "center" }}>
-            <div style={{ fontSize: 28, marginBottom: 10 }}>🚏</div>
-            <div style={{ fontSize: 13, color: t.textSub, lineHeight: 1.7 }}>Aucun passage prévu dans la prochaine heure pour cet arrêt.</div>
+          <div className="empty">
+            <Icon name="clock" size={28} strokeWidth={1.5} />
+            Aucun passage prévu dans la prochaine heure pour cet arrêt.
           </div>
         ) : (
           passages.map((p, i) => {
@@ -281,8 +270,6 @@ export default function StopDetail({
               <PassageRow
                 key={p.key + i}
                 p={p}
-                t={t}
-                isFirst={i === 0}
                 matchResult={result}
                 stopName={group.name}
                 onTrack={result && onTrackVehicle ? () => onTrackVehicle(result.v) : null}
@@ -299,40 +286,40 @@ export default function StopDetail({
 // Grille façon horaire papier : une ligne par heure, les minutes de départ
 // en colonnes, groupées par sens (aller / retour).
 
-function FicheHoraire({ t, stopLines, ficheLine, setFicheLine, ficheDate, setFicheDate, ficheDateBounds, ficheData }) {
+function FicheHoraire({ stopLines, ficheLine, setFicheLine, ficheDate, setFicheDate, ficheDateBounds, ficheData }) {
   const isoDate = (s) => s ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : "";
   const fromIso = (s) => s ? s.replaceAll("-", "") : "";
 
   return (
-    <div style={{ padding: "12px 14px 24px" }}>
+    <div className="fiche">
 
       {stopLines.length > 1 && (
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
-          {stopLines.map(l => {
-            const isActive = (ficheLine || stopLines[0].name) === l.name;
-            const color = `#${l.color || "0074c9"}`;
-            return (
-              <button key={l.name} onClick={() => setFicheLine(l.name)}
-                style={{ minWidth: 34, height: 26, borderRadius: 8, padding: "0 8px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "'Inter',system-ui,sans-serif",
-                  background: isActive ? color : "transparent", color: isActive ? "#fff" : t.textSub,
-                  border: `1.5px solid ${isActive ? color : t.border}` }}>
-                {l.name}
-              </button>
-            );
-          })}
+        <div className="fiche-lines" role="group" aria-label="Ligne">
+          {stopLines.map(l => (
+            <LineBadge
+              key={l.name}
+              as="button"
+              type="button"
+              name={l.name}
+              color={l.color || "0074c9"}
+              aria-pressed={(ficheLine || stopLines[0].name) === l.name}
+              onClick={() => setFicheLine(l.name)}
+            />
+          ))}
         </div>
       )}
 
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
+      <div className="fiche-date">
         <button
+          type="button"
+          className="icon-btn"
           onClick={() => setFicheDate(addDaysStr(ficheDate, -1))}
           disabled={!ficheDateBounds || ficheDate <= ficheDateBounds.min}
-          style={{ width: 26, height: 26, borderRadius: 8, border: `0.5px solid ${t.border}`, background: t.cardBg, color: t.textSub, cursor: "pointer", fontSize: 13 }}
           aria-label="Jour précédent"
-        >‹</button>
+        ><Icon name="chevL" size={16} strokeWidth={2} /></button>
 
-        <div style={{ flex: 1, textAlign: "center" }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: t.text, textTransform: "capitalize" }}>{ficheDateLabel(ficheDate)}</div>
+        <div className="fiche-date-label">
+          <strong>{ficheDateLabel(ficheDate)}</strong>
           {ficheDateBounds && (
             <input
               type="date"
@@ -341,44 +328,32 @@ function FicheHoraire({ t, stopLines, ficheLine, setFicheLine, ficheDate, setFic
               min={isoDate(ficheDateBounds.min)}
               max={isoDate(ficheDateBounds.max)}
               onChange={e => e.target.value && setFicheDate(fromIso(e.target.value))}
-              style={{ marginTop: 3, fontSize: 10, color: t.textHint, background: "none", border: "none", fontFamily: "'Inter',system-ui,sans-serif" }}
             />
           )}
         </div>
 
         <button
+          type="button"
+          className="icon-btn"
           onClick={() => setFicheDate(addDaysStr(ficheDate, 1))}
           disabled={!ficheDateBounds || ficheDate >= ficheDateBounds.max}
-          style={{ width: 26, height: 26, borderRadius: 8, border: `0.5px solid ${t.border}`, background: t.cardBg, color: t.textSub, cursor: "pointer", fontSize: 13 }}
           aria-label="Jour suivant"
-        >›</button>
+        ><Icon name="chevR" size={16} strokeWidth={2} /></button>
       </div>
 
       {!ficheData || ficheData.dirs.length === 0 ? (
-        <div style={{ padding: "24px 0", textAlign: "center", color: t.textHint, fontSize: 13 }}>
-          Aucun passage prévu ce jour-là pour cette ligne à cet arrêt.
-        </div>
+        <div className="empty">Aucun passage prévu ce jour-là pour cette ligne à cet arrêt.</div>
       ) : (
         ficheData.dirs.map(({ dir, headsign, color, rows }) => (
-          <div key={dir} style={{ marginBottom: 16 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: `#${color || "0074c9"}`, marginBottom: 8, display: "flex", alignItems: "center", gap: 6 }}>
-              <span>▶</span><span>{headsign}</span>
-            </div>
-            <div style={{ border: `0.5px solid ${t.border}`, borderRadius: 12, overflow: "hidden" }}>
-              {rows.map(({ h, mins }, ri) => (
-                <div key={h} style={{ display: "flex", alignItems: "center", padding: "6px 10px", background: ri % 2 ? "transparent" : t.panelBg, borderTop: ri > 0 ? `0.5px solid ${t.border}` : "none" }}>
-                  <div style={{ width: 34, flexShrink: 0, fontSize: 12, fontWeight: 700, color: t.text }}>
-                    {String(h % 24).padStart(2, "0")}h{h >= 24 ? "⁺¹" : ""}
-                  </div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "3px 8px" }}>
+          <div key={dir} className="fiche-dir" style={{ "--line": `#${color || "0074c9"}` }}>
+            <div className="fiche-dir-head">Vers {headsign}</div>
+            <div className="fiche-table">
+              {rows.map(({ h, mins }) => (
+                <div key={h} className="fiche-row">
+                  <div className="fiche-h">{String(h % 24).padStart(2, "0")}h{h >= 24 ? "⁺¹" : ""}</div>
+                  <div className="fiche-mins">
                     {mins.map(({ m, isNext }, mi) => (
-                      <span key={mi} style={{
-                        fontSize: 12,
-                        fontWeight: isNext ? 700 : 400,
-                        color: isNext ? `#${color || "0074c9"}` : t.textSub,
-                      }}>
-                        {String(m).padStart(2, "0")}
-                      </span>
+                      <span key={mi} className={isNext ? "is-next" : undefined}>{String(m).padStart(2, "0")}</span>
                     ))}
                   </div>
                 </div>
@@ -391,15 +366,12 @@ function FicheHoraire({ t, stopLines, ficheLine, setFicheLine, ficheDate, setFic
   );
 }
 
-// ─── Ligne de passage ─────────────────────────────────────────────────────────
+// ─── Ligne de départ ──────────────────────────────────────────────────────────
 
-function PassageRow({ p, t, isFirst, matchResult, stopName, onTrack }) {
+function PassageRow({ p, matchResult, stopName, onTrack }) {
   const color = p.color ? `#${p.color}` : "#0074c9";
   const mins  = p.mins;
-  const minLabel = mins <= 0 ? "Imm." : `${mins} min`;
-  const minColor = mins <= 1 ? "#22c55e" : mins <= 4 ? "#f59e0b" : t.accent;
 
-  let statusIcon  = "🚃";
   let statusTitle = null;
   let statusSub   = null;
 
@@ -409,7 +381,6 @@ function PassageRow({ p, t, isFirst, matchResult, stopName, onTrack }) {
     const speed     = matchResult.v.speed ?? 0;
 
     if (ns.isAtStop) {
-      statusIcon  = "🚏";
       statusTitle = `À l'arrêt « ${ns.currentStop} »`;
       statusSub   = stopsAway === 0
         ? `Prochain départ ici`
@@ -417,57 +388,50 @@ function PassageRow({ p, t, isFirst, matchResult, stopName, onTrack }) {
     } else if (stopsAway === 0) {
       const distM = Math.round(ns.distM);
       const distLabel = distM >= 1000 ? `${(distM / 1000).toFixed(1)} km` : `${distM} m`;
-      statusIcon  = "🚃";
       statusTitle = `En approche · ${distLabel}`;
       statusSub   = speed > 1 ? `${Math.round(speed)} km/h` : "À l'arrêt précédent";
     } else {
       const prevStop = info.nextStopName;
-      statusIcon  = "🚃";
       statusTitle = `Encore ${stopsAway} arrêt${stopsAway > 1 ? "s" : ""} avant ${stopName}`;
       statusSub   = prevStop ? `Prochain arrêt : ${prevStop}` : (speed > 1 ? `${Math.round(speed)} km/h` : null);
     }
   }
 
+  const theoretical = !matchResult || matchResult.v?.estimated;
+
   return (
-    <div style={{ borderBottom: `0.5px solid ${t.border}`, background: isFirst ? `${color}08` : t.panelBg }}>
-      <div style={{ padding: "11px 16px", display: "flex", alignItems: "center", gap: 12 }}>
-        <div style={{ minWidth: 34, height: 26, borderRadius: 7, background: color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, color: "#fff", padding: "0 6px", flexShrink: 0 }}>
-          {p.name}
-        </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: t.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            {p.headsign}
-          </div>
-          <div style={{ fontSize: 10, color: t.textHint, marginTop: 2, display: "flex", alignItems: "center", gap: 6 }}>
-            <span>départ {p.dep}</span>
-            {(!matchResult || matchResult.v?.estimated) && (
-              <span title="Horaire théorique : aucun véhicule localisé en temps réel pour ce passage" style={{ fontSize: 11, cursor: "help" }}>⚠️</span>
+    <div className="dep">
+      <div className="dep-main">
+        <LineBadge name={p.name} color={color} />
+        <div className="dep-text">
+          <div className="dep-dest ellipsis">{p.headsign}</div>
+          <div className="dep-sub">
+            <span className="mono">{p.dep}</span>
+            {theoretical && (
+              <span className="dep-theo" title="Horaire théorique : aucun véhicule localisé en temps réel pour ce passage">
+                <Icon name="warn" size={12} strokeWidth={2} /> théorique
+              </span>
             )}
           </div>
         </div>
-        <div style={{ textAlign: "right", flexShrink: 0 }}>
-          <div style={{ fontSize: 20, fontWeight: 700, color: minColor, lineHeight: 1 }}>{minLabel}</div>
-          {mins > 0 && <div style={{ fontSize: 9, color: t.textHint, marginTop: 2 }}>min</div>}
+        <div className="dep-time">
+          {mins <= 0
+            ? <span className="now" title="Départ imminent">IMM.</span>
+            : <><b>{mins}</b><small>min</small></>}
         </div>
       </div>
 
       {onTrack ? (
-        <button onClick={onTrack} style={{ width: "100%", padding: "7px 16px 9px", background: `${color}0a`, border: "none", borderTop: `0.5px solid ${color}22`, cursor: "pointer", display: "flex", alignItems: "center", gap: 8, fontFamily: "'Inter',system-ui,sans-serif", textAlign: "left" }}>
-          <span style={{ fontSize: 13, flexShrink: 0 }}>{statusIcon}</span>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            {statusTitle && <div style={{ fontSize: 11, fontWeight: 600, color }}>{statusTitle}</div>}
-            {statusSub   && <div style={{ fontSize: 10, color: t.textHint, marginTop: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{statusSub}</div>}
-          </div>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" style={{ flexShrink: 0 }}>
-            <path d="M5 12h14M12 5l7 7-7 7"/>
-          </svg>
+        <button type="button" className="dep-track" onClick={onTrack}>
+          <span className="grow">
+            {statusTitle && <span className="dep-track-title">{statusTitle}</span>}
+            {statusSub   && <span className="dep-track-sub ellipsis">{statusSub}</span>}
+          </span>
+          <Icon name="arrow" size={14} strokeWidth={2} />
         </button>
       ) : (
         mins > 0 && mins <= 90 && (
-          <div style={{ padding: "5px 16px 8px", display: "flex", alignItems: "center", gap: 6 }}>
-            <span style={{ fontSize: 11 }}>⏳</span>
-            <span style={{ fontSize: 10, color: t.textHint }}>Véhicule non encore localisé sur le réseau</span>
-          </div>
+          <div className="dep-wait">Véhicule pas encore localisé sur le réseau</div>
         )
       )}
     </div>

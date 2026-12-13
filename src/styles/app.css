@@ -1,0 +1,286 @@
+/* Coquille de l'appli carte : en-tête, corps, barre d'onglets, carte */
+
+.app {
+  display: flex; flex-direction: column;
+  height: 100dvh; overflow: hidden;
+  background: var(--bg);
+}
+.app-body { flex: 1; display: flex; overflow: hidden; min-height: 0; }
+.app-panel {
+  flex: 1; display: flex; flex-direction: column;
+  min-width: 0; overflow: hidden;
+  background: var(--bg);
+}
+.app-panel[hidden] { display: none; }
+
+.tab-loader {
+  flex: 1; display: grid; place-items: center;
+  color: var(--ink-3); font-size: var(--fs-xs);
+}
+
+/* ── En-tête : plaque foncée, comme un nom de station ──────────────────── */
+.appbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s3);
+  height: var(--bar-h); padding: 0 var(--s2) 0 var(--s3);
+  background: var(--plate); color: var(--on-plate);
+  flex-shrink: 0; z-index: 20;
+  border-bottom: 3px solid var(--signal);
+}
+.appbar-brand {
+  display: flex; align-items: center; gap: var(--s3);
+  min-width: 0; text-decoration: none;
+}
+.appbar-name { font-weight: 800; font-size: var(--fs-lg); letter-spacing: -0.02em; padding-top: 0.15em; }
+.appbar-tagline {
+  font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--on-plate-2); padding-top: 0.2em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.appbar-actions { display: flex; align-items: center; gap: 2px; }
+.appbar .icon-btn:hover { background: rgb(255 255 255 / 0.08); }
+
+/* ── Barre d'onglets ───────────────────────────────────────────────────── */
+.tabbar {
+  position: relative; display: flex; flex-shrink: 0; z-index: 20;
+  background: var(--surface);
+  border-top: var(--rule-w) solid var(--rule);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+/* Indicateur : bloc jaune qui s'étire d'un onglet à l'autre (cf. slidePill.js) */
+.tabbar-pill { background: var(--signal); }
+.tab {
+  position: relative; z-index: 1;
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 9px 0 8px;
+  color: var(--ink-2);
+  font-size: var(--fs-xxs); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  transition: color 0.15s;
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-current="page"] { color: var(--on-signal); }
+
+/* ── Carte et surcouches ───────────────────────────────────────────────── */
+.map { flex: 1; position: relative; overflow: hidden; }
+.map .leaflet-container { height: 100%; width: 100%; background: var(--bg); font-family: var(--font); }
+
+/* Pavé posé sur la carte : fond plein, filet, pas de flou */
+.overlay {
+  background: var(--surface);
+  border: var(--rule-w) solid var(--rule-2);
+  border-radius: var(--r);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+
+.map-top {
+  position: absolute; top: var(--s3); left: var(--s3); right: var(--s3);
+  z-index: 1000;
+  display: flex; flex-direction: column; gap: var(--s2);
+  max-width: 560px;
+  pointer-events: none;
+}
+.map-top > * { pointer-events: auto; }
+.map-searchrow { display: flex; gap: var(--s2); }
+
+.searchbox {
+  flex: 1; display: flex; align-items: center; gap: var(--s2);
+  height: 42px; padding: 0 var(--s3);
+  color: var(--ink-3);
+}
+.searchbox input {
+  flex: 1; min-width: 0; height: 100%;
+  background: none; border: 0;
+  font-size: var(--fs-md); color: var(--ink);
+}
+.searchbox .close-btn { margin-right: -8px; }
+.map-searchrow .icon-btn { width: 42px; height: 42px; color: var(--ink-2); }
+.map-searchrow .icon-btn:hover { color: var(--ink); }
+
+/* Filtres : interrupteurs rectangulaires, compteur en chasse fixe */
+.chips { display: flex; gap: var(--s1); overflow-x: auto; padding-bottom: 2px; }
+.chip {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  height: 30px; padding: 0 var(--s3) 0 var(--s2);
+  font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-3);
+  background: var(--surface);
+  border: var(--rule-w) solid var(--rule-2);
+  border-radius: var(--r);
+  transition: color 0.12s, border-color 0.12s, background-color 0.12s;
+}
+.chip-swatch {
+  width: 10px; height: 10px; flex-shrink: 0;
+  border: 1.5px solid var(--chip, var(--ink-3));
+}
+.chip-count { font-family: var(--mono); font-weight: 600; letter-spacing: 0; color: var(--ink-3); }
+.chip[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); }
+.chip[aria-pressed="true"] .chip-swatch { background: var(--chip, var(--ink)); }
+.chip[aria-pressed="true"] .chip-count { color: var(--ink-2); }
+.chip:hover { color: var(--ink); }
+
+/* Zoom */
+.zoom {
+  position: absolute; right: var(--s3); bottom: var(--s3); z-index: 1000;
+  display: flex; flex-direction: column;
+}
+.zoom .icon-btn { width: 38px; height: 38px; color: var(--ink-2); border-radius: 0; }
+.zoom .icon-btn + .icon-btn { border-top: var(--rule-w) solid var(--rule); }
+.zoom .icon-btn:hover { color: var(--ink); background: var(--surface-2); }
+
+/* Horloge de mise à jour, façon afficheur */
+.status {
+  position: absolute; left: var(--s3); bottom: var(--s3); z-index: 1000;
+  display: flex; align-items: center; gap: var(--s2);
+  height: 28px; padding: 0 var(--s3) 0 var(--s2);
+  font-size: var(--fs-xs); color: var(--ink-2);
+}
+
+.rt-banner {
+  position: absolute; left: var(--s3); right: 64px; bottom: 50px; z-index: 1000;
+  max-width: 440px;
+  display: flex; gap: var(--s2); align-items: flex-start;
+  padding: var(--s2) var(--s3);
+  font-size: var(--fs-xs); line-height: 1.45; color: var(--ink-2);
+  border-left: 3px solid var(--warn);
+}
+.rt-banner .ico { color: var(--warn); margin-top: 1px; }
+
+/* Retour à la vue d'ensemble */
+.reset-view {
+  position: absolute; bottom: var(--s3); left: 50%; translate: -50% 0; z-index: 1100;
+  display: flex; align-items: center; gap: var(--s2);
+  height: 38px; padding: 0 var(--s4) 0 var(--s3);
+  background: var(--plate); color: var(--on-plate);
+  border-radius: var(--r);
+  font-size: var(--fs-sm); font-weight: 700;
+  white-space: nowrap;
+}
+@media (hover: none), (max-width: 560px) { .reset-view kbd { display: none; } }
+.reset-view kbd {
+  font-family: var(--mono); font-size: var(--fs-xxs);
+  color: var(--on-plate-2); border: 1px solid #3a3a3a; padding: 1px 4px; border-radius: var(--r);
+}
+
+/* Panneaux latéraux posés sur la carte (ligne puis arrêt) */
+.drawers {
+  position: absolute; top: 100px; bottom: var(--s3); left: var(--s3); right: var(--s3);
+  z-index: 1050;
+  display: flex; gap: var(--s2);
+  overflow-x: auto; overflow-y: hidden;
+  pointer-events: none;
+}
+.drawer {
+  width: 320px; flex-shrink: 0;
+  pointer-events: auto; overflow: hidden;
+  background: var(--surface);
+  border: var(--rule-w) solid var(--rule-2);
+  border-radius: var(--r);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+
+/* ── Popups Leaflet ────────────────────────────────────────────────────── */
+.leaflet-popup-content-wrapper {
+  padding: 0; overflow: hidden;
+  border-radius: var(--r);
+  background: var(--surface); color: var(--ink);
+  border: var(--rule-w) solid var(--rule-2);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+}
+.leaflet-popup-content { margin: 0; font-family: var(--font); font-size: var(--fs-sm); line-height: 1.4; }
+.leaflet-popup-tip-container { display: none; }
+.leaflet-container a.leaflet-popup-close-button { color: inherit; opacity: 0.7; top: 6px; right: 6px; }
+.leaflet-control-attribution { font-size: 9px; opacity: 0.45; }
+.leaflet-control-zoom { display: none; }
+
+.popup-simple { padding: var(--s2) var(--s3); min-width: 140px; }
+.popup-simple strong { display: block; font-size: var(--fs-sm); }
+.popup-simple span { display: block; font-size: var(--fs-xxs); color: var(--ink-2); margin-top: 2px; }
+
+/* Fiche véhicule */
+.vpop { min-width: 220px; }
+.vpop-head {
+  display: flex; align-items: center; gap: var(--s3);
+  padding: var(--s3) var(--s8) var(--s3) var(--s3);
+  background: var(--line); color: var(--line-fg);
+}
+.vpop-head .badge { background: var(--line-fg); color: var(--line); }
+.vpop-title { font-weight: 800; font-size: var(--fs-md); line-height: 1.1; }
+.vpop-type { font-size: var(--fs-xxs); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; }
+.vpop-body { padding: var(--s3); display: grid; gap: var(--s2); }
+.vpop-dir { font-weight: 700; font-size: var(--fs-md); line-height: 1.2; }
+.vpop-dir .kicker { display: block; margin-bottom: 2px; }
+.vpop-tags { display: flex; gap: var(--s1); flex-wrap: wrap; }
+.tag {
+  display: inline-flex; align-items: center; height: 20px; padding: 1px 6px 0;
+  font-size: var(--fs-xxs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  border: 1px solid var(--rule-2); color: var(--ink-2); border-radius: var(--r);
+}
+.tag--delay { border-color: transparent; background: var(--delay); color: #fff; }
+.vpop-long { font-size: var(--fs-xs); color: var(--ink-2); }
+.vpop-note {
+  display: flex; gap: var(--s2); align-items: flex-start;
+  font-size: var(--fs-xs); line-height: 1.4; color: var(--ink-2);
+  padding: var(--s2); border-left: 3px solid var(--warn); background: var(--surface-2);
+}
+.vpop-note .ico { color: var(--warn); }
+.vpop-foot {
+  display: flex; align-items: center; gap: var(--s2);
+  padding-top: var(--s2); border-top: var(--rule-w) solid var(--rule);
+  font-size: var(--fs-xs); color: var(--ink-2);
+}
+.vpop-foot .mono:last-child { margin-left: auto; color: var(--ink-3); }
+
+/* ── Dialog modal natif (Réglages) ─────────────────────────────────────── */
+.wimt-dialog {
+  width: min(460px, calc(100% - 32px)); max-height: 80dvh;
+  margin: auto; padding: 0; overflow-y: auto;
+  background: var(--surface); color: var(--ink);
+  border: var(--rule-w) solid var(--rule-2);
+  border-top: 3px solid var(--signal);
+  border-radius: var(--r);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.35);
+}
+.wimt-dialog::backdrop {
+  background: var(--veil);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.wimt-dialog:modal { overscroll-behavior: contain; }
+.wimt-dialog h1, .wimt-dialog p { margin: 0; }
+.dialog-head {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3);
+  padding: var(--s4) var(--s4) var(--s3);
+  background: var(--surface);
+  border-bottom: var(--rule-w) solid var(--rule);
+}
+.dialog-head h1 { font-size: var(--fs-lg); font-weight: 800; letter-spacing: -0.01em; }
+.dialog-head p { font-size: var(--fs-xs); color: var(--ink-2); margin-top: 2px; }
+.setting {
+  display: flex; align-items: center; gap: var(--s4);
+  padding: var(--s3) var(--s4);
+  border-bottom: var(--rule-w) solid var(--rule);
+}
+.setting:last-child { border-bottom: 0; }
+.setting-label { font-weight: 700; font-size: var(--fs-sm); }
+.setting-desc { font-size: var(--fs-xs); color: var(--ink-2); margin-top: 2px; line-height: 1.45; }
+
+/* Panneau de ligne : glisse depuis le bas, sauf si l'utilisateur
+   préfère limiter les animations */
+@keyframes wimt-slide-up {
+  from { translate: 0 100%; opacity: 0; }
+  to   { translate: 0 0;    opacity: 1; }
+}
+.wimt-slide-up {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: wimt-slide-up 0.25s ease;
+  }
+}
+
+/* Mobile : les panneaux prennent toute la largeur */
+@media (max-width: 560px) {
+  .appbar-tagline { display: none; }
+  .drawers { top: 96px; left: var(--s2); right: var(--s2); bottom: var(--s2); }
+  .drawer { width: calc(100vw - 2 * var(--s2)); }
+}

@@ -3,6 +3,7 @@
 // positionnés sur un diagramme horizontal (style intérieur tram).
 
 import { useMemo } from "react";
+import { LineBadge, typeLabel } from "./ui";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -36,11 +37,10 @@ function vehicleProgress(ns) {
 
 // ─── Ligne individuelle ────────────────────────────────────────────────────────
 
-function LineThermometre({ lineKey, vehicles, nextStops, theme: t, onVehicleClick }) {
+function LineThermometre({ lineKey, vehicles, nextStops, onVehicleClick }) {
   const color = `#${vehicles[0].route_color || "0074c9"}`;
   const fg    = `#${vehicles[0].route_text_color || "ffffff"}`;
   const type  = vehicles[0].vehicleType;
-  const emoji = type === "tram" ? "🚃" : "🚌";
 
   // Séparer les deux sens
   const dir0 = vehicles.filter(v => String(v.direction_id) === "0");
@@ -48,34 +48,14 @@ function LineThermometre({ lineKey, vehicles, nextStops, theme: t, onVehicleClic
   const dirs  = [dir0, dir1].filter(d => d.length > 0);
 
   return (
-    <div style={{
-      background: t.cardBg,
-      border: `0.5px solid ${t.border}`,
-      borderRadius: 16,
-      overflow: "hidden",
-      marginBottom: 10,
-    }}>
-      {/* Header ligne */}
-      <div style={{
-        display: "flex", alignItems: "center", gap: 10,
-        padding: "10px 14px 8px",
-        borderBottom: `0.5px solid ${t.border}`,
-      }}>
-        <div style={{
-          minWidth: 32, height: 26, borderRadius: 8,
-          background: color, color: fg,
-          display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: 12, fontWeight: 700, padding: "0 7px", flexShrink: 0,
-        }}>{lineKey}</div>
-        <span style={{ fontSize: 11, color: t.textSub }}>
-          {type === "tram" ? "Tramway" : type === "bustram" ? "BusTram" : "Bus"}
-        </span>
-        <span style={{ fontSize: 11, color, fontWeight: 600, marginLeft: "auto" }}>
-          {vehicles.length} véhicule{vehicles.length > 1 ? "s" : ""}
-        </span>
+    <section className="thermo-line" style={{ "--line": color, "--line-fg": fg }} aria-label={`Ligne ${lineKey}`}>
+      <div className="thermo-head">
+        <LineBadge name={lineKey} color={color} textColor={fg} type={type} />
+        <span className={`ttag ttag--${type}`}>{typeLabel(type)}</span>
+        <span className="thermo-count">{vehicles.length} véh.</span>
       </div>
 
-      {/* Un diagramme par direction */}
+      {/* Un plan de ligne par direction */}
       {dirs.map((dirVehicles, di) => {
         // Récupérer la séquence du premier véhicule qui en a une
         let fullSequence = [];
@@ -86,7 +66,6 @@ function LineThermometre({ lineKey, vehicles, nextStops, theme: t, onVehicleClic
         if (fullSequence.length < 2) return null;
 
         const terminus = fullSequence[fullSequence.length - 1].name;
-        const origin   = fullSequence[0].name;
 
         // Véhicules avec leur position calculée
         const positioned = dirVehicles
@@ -94,113 +73,60 @@ function LineThermometre({ lineKey, vehicles, nextStops, theme: t, onVehicleClic
           .filter(x => x.progress >= 0)
           .sort((a, b) => a.progress - b.progress);
 
-        // Largeur par arrêt réduite — les labels sont inclinés, ils ne prennent plus de largeur
-        const STOP_W  = 52;
-        const RAIL_Y  = 36;   // position verticale de la rail (px depuis le haut)
-        const DIAGRAM_H = 155; // hauteur totale : rail + espace pour labels à 45°
-        const totalW  = fullSequence.length * STOP_W;
+        // Largeur par arrêt (les libellés sont inclinés à 45°)
+        const STOP_W = 52;
+        const totalW = fullSequence.length * STOP_W;
+
+        // Deux étages d'étiquettes : un véhicule trop proche du précédent
+        // monte d'un cran pour que les étiquettes ne se chevauchent pas.
+        const TAG_W = 64;
+        const levels = [];
+        let lastLeft = [-Infinity, -Infinity];
+        positioned.forEach(({ progress }, i) => {
+          const left = STOP_W / 2 + progress * (totalW - STOP_W);
+          const lvl = left - lastLeft[0] >= TAG_W ? 0 : left - lastLeft[1] >= TAG_W ? 1 : 0;
+          levels[i] = lvl;
+          lastLeft[lvl] = left;
+        });
 
         return (
-          <div key={di} style={{ padding: "6px 14px 10px" }}>
-            {/* Label direction */}
-            <div style={{ fontSize: 10, color: t.textHint, marginBottom: 4, display: "flex", alignItems: "center", gap: 4 }}>
-              <span>▶</span>
-              <span style={{ fontWeight: 600, color: t.textSub }}>{terminus}</span>
-              <span style={{ marginLeft: "auto", color: t.textHint }}>{dirVehicles.length} {emoji}</span>
+          <div key={di} className="thermo-dir">
+            <div className="thermo-dir-label">
+              <span className="kicker">Vers</span>
+              <strong className="ellipsis">{terminus}</strong>
+              <span className="mono">{dirVehicles.length}</span>
             </div>
 
-            {/* Diagramme scrollable */}
-            <div style={{ overflowX: "auto", overflowY: "hidden" }} className="wimt-thermo-scroll">
-              <div style={{ position: "relative", height: DIAGRAM_H, minWidth: totalW }}>
+            <div className="thermo-scroll no-scrollbar">
+              <div className="hstrip" style={{ minWidth: totalW }}>
+                <div className="hstrip-rail" aria-hidden="true" />
 
-                {/* Rail */}
-                <div style={{
-                  position: "absolute",
-                  top: RAIL_Y, left: STOP_W / 2, right: STOP_W / 2,
-                  height: 3, background: `${color}30`, borderRadius: 2,
-                }} />
-
-                {/* Arrêts */}
                 {fullSequence.map((stop, si) => {
-                  const isFirst = si === 0;
-                  const isLast  = si === fullSequence.length - 1;
-                  const isNextForSome = positioned.some(({ ns }) => ns?.seqIndex === si);
-                  const dotSize = isFirst || isLast ? 12 : isNextForSome ? 10 : 6;
-                  const dotLeft = si * STOP_W + STOP_W / 2;
-
+                  const isEnd  = si === 0 || si === fullSequence.length - 1;
+                  const isNext = positioned.some(({ ns }) => ns?.seqIndex === si);
+                  const left   = si * STOP_W + STOP_W / 2;
+                  const cls    = `${isEnd ? " is-end" : ""}${isNext ? " is-next" : ""}`;
                   return (
                     <div key={stop.id ?? si}>
-                      {/* Point d'arrêt */}
-                      <div style={{
-                        position: "absolute",
-                        left: dotLeft - dotSize / 2,
-                        top: RAIL_Y - dotSize / 2 + 1.5,
-                        width: dotSize, height: dotSize,
-                        borderRadius: "50%",
-                        background: isFirst || isLast || isNextForSome ? color : t.bg,
-                        border: `2px solid ${isFirst || isLast || isNextForSome ? color : color + "55"}`,
-                        boxShadow: isNextForSome ? `0 0 0 3px ${color}25` : "none",
-                        zIndex: 2,
-                        transition: "all 0.2s",
-                      }} />
-
-                      {/* Label à 45° sous le point */}
-                      <div style={{
-                        position: "absolute",
-                        left: dotLeft + 2,
-                        top: RAIL_Y + 10,
-                        transformOrigin: "top left",
-                        transform: "rotate(45deg)",
-                        fontSize: isFirst || isLast || isNextForSome ? 12 : 11,
-                        fontWeight: isFirst || isLast ? 700 : isNextForSome ? 600 : 400,
-                        color: isNextForSome ? color : isFirst || isLast ? t.textSub : t.textHint,
-                        whiteSpace: "nowrap",
-                        lineHeight: 1.2,
-                        pointerEvents: "none",
-                      }}>
-                        {stop.name}
-                      </div>
+                      <div className={`hstrip-dot${cls}`} style={{ left }} />
+                      <div className={`hstrip-label${cls}`} style={{ left: left + 2 }}>{stop.name}</div>
                     </div>
                   );
                 })}
 
-                {/* Véhicules positionnés (au-dessus de la rail) */}
-                {positioned.map(({ v, ns, progress }) => {
+                {positioned.map(({ v, progress }, i) => {
                   const left = STOP_W / 2 + progress * (totalW - STOP_W);
                   const isMoving = (v.speed ?? 0) > 0;
                   return (
                     <button
                       key={v.id}
+                      type="button"
+                      className="hstrip-veh"
+                      style={{ left, "--top": `${levels[i] ? 0 : 22}px` }}
                       onClick={() => onVehicleClick(v)}
                       title={`${v.headsign}${isMoving ? ` · ${Math.round(v.speed)} km/h` : " · arrêté"}`}
-                      style={{
-                        position: "absolute",
-                        left: left - 18,
-                        top: 0,
-                        background: "none", border: "none", padding: 0,
-                        cursor: "pointer",
-                        display: "flex", flexDirection: "column", alignItems: "center",
-                        zIndex: 10,
-                        transition: "left 0.4s ease",
-                      }}
                     >
-                      {/* Badge véhicule */}
-                      <div style={{
-                        background: color, color: fg,
-                        borderRadius: 8, padding: "3px 7px",
-                        fontSize: 10, fontWeight: 700,
-                        boxShadow: `0 2px 8px ${color}55`,
-                        whiteSpace: "nowrap",
-                        display: "flex", alignItems: "center", gap: 3,
-                      }}>
-                        <span>{emoji}</span>
-                        {isMoving
-                          ? <span>{Math.round(v.speed)} km/h</span>
-                          : <span style={{ opacity: 0.75 }}>⏹</span>
-                        }
-                      </div>
-                      {/* Trait vers la rail */}
-                      <div style={{ width: 1.5, height: RAIL_Y - 22, background: color, opacity: 0.4 }} />
+                      <span className="veh-tag">{isMoving ? `${Math.round(v.speed)} km/h` : "arrêt"}</span>
                     </button>
                   );
                 })}
@@ -209,13 +135,13 @@ function LineThermometre({ lineKey, vehicles, nextStops, theme: t, onVehicleClic
           </div>
         );
       })}
-    </div>
+    </section>
   );
 }
 
 // ─── Panneau principal ─────────────────────────────────────────────────────────
 
-export default function ThermometresPanel({ theme: t, vehicules, nextStops, onVehicleClick }) {
+export default function ThermometresPanel({ vehicules, nextStops, onVehicleClick }) {
   // Grouper les véhicules par ligne, triés trams d'abord puis bus
   const groupedLines = useMemo(() => {
     const map = Object.groupBy(vehicules, v => v.route_short_name);
@@ -230,34 +156,28 @@ export default function ThermometresPanel({ theme: t, vehicules, nextStops, onVe
   }, [vehicules]);
 
   return (
-    <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-      {/* Header */}
-      <div style={{ padding: "14px 16px 10px", borderBottom: `0.5px solid ${t.border}`, flexShrink: 0 }}>
-        <div style={{ fontSize: 15, fontWeight: 700, color: t.text }}>Thermomètres</div>
-        <div style={{ fontSize: 11, color: t.textSub, marginTop: 2 }}>
-          {groupedLines.length} lignes · {vehicules.length} véhicules en service
+    <>
+      <div className="panel-head">
+        <span className="kicker">Plans de ligne</span>
+        <h2>Lignes en service</h2>
+        <div className="meta">
+          <span className="mono">{groupedLines.length}</span> lignes · <span className="mono">{vehicules.length}</span> véhicules
         </div>
       </div>
 
-      {/* Liste scrollable */}
-      <div style={{ flex: 1, overflowY: "auto", padding: "10px 12px 20px" }}>
-        <style>{`.wimt-thermo-scroll::-webkit-scrollbar { height: 0; } .wimt-thermo-scroll { scrollbar-width: none; }`}</style>
-
+      <div className="panel-scroll">
         {groupedLines.length === 0 ? (
-          <div style={{ padding: 32, textAlign: "center", color: t.textHint, fontSize: 13 }}>
-            Aucun véhicule en service
-          </div>
+          <div className="empty">Aucun véhicule en service</div>
         ) : groupedLines.map(([lineKey, lineVehicles]) => (
           <LineThermometre
             key={lineKey}
             lineKey={lineKey}
             vehicles={lineVehicles}
             nextStops={nextStops}
-            theme={t}
             onVehicleClick={onVehicleClick}
           />
         ))}
       </div>
-    </div>
+    </>
   );
 }

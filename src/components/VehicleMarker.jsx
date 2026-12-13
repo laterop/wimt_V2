@@ -1,6 +1,7 @@
 import L from "leaflet";
 import { Marker, Popup } from "react-leaflet";
 import { formatDelay } from "../lib/formatDelay.js";
+import { Icon, LineBadge, typeLabel } from "./ui";
 
 // Génère un point sur un cercle à partir d'un angle (en degrés, 0=haut, sens horaire)
 function polar(cx, cy, r, angleDeg) {
@@ -8,7 +9,7 @@ function polar(cx, cy, r, angleDeg) {
   return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
 }
 
-function buildIcon({ bg, fg, label, dotSize, isSelected, bearing, showCone, showLabel, delay, showDelay, estimated }) {
+function buildIcon({ bg, fg, label, dotSize, isSelected, bearing, showCone, showLabel, delay, showDelay, estimated, square }) {
   const hasBearing = showCone && bearing !== null && bearing !== undefined && !isNaN(bearing);
   const hasDelay   = showDelay && delay != null;
 
@@ -36,12 +37,15 @@ function buildIcon({ bg, fg, label, dotSize, isSelected, bearing, showCone, show
     const [tx, ty]   = polar(cx, cy, tipR, bearing);
     const [lx, ly]   = polar(cx, cy, baseR, bearing - baseHalf);
     const [rx, ry]   = polar(cx, cy, baseR, bearing + baseHalf);
-    return `<path d="M ${tx} ${ty} L ${lx} ${ly} L ${rx} ${ry} Z" fill="${bg}" stroke="white" stroke-width="1.2" stroke-linejoin="round"/>`;
+    return `<path d="M ${tx} ${ty} L ${lx} ${ly} L ${rx} ${ry} Z" fill="${bg}" stroke="white" stroke-width="1.2" stroke-linejoin="miter"/>`;
   })() : "";
 
   // Cercle du marqueur
+  // Sélection : liseré jaune signal, comme l'état actif de l'interface
   const ring = isSelected
-    ? `<circle cx="${cx}" cy="${cy}" r="${r + 3.5}" fill="white" opacity="0.25"/>`
+    ? (square
+        ? `<rect x="${cx - r - 4}" y="${cy - r - 4}" width="${2 * r + 8}" height="${2 * r + 8}" rx="3" fill="none" stroke="#ffc400" stroke-width="3"/>`
+        : `<circle cx="${cx}" cy="${cy}" r="${r + 4}" fill="none" stroke="#ffc400" stroke-width="3"/>`)
     : "";
 
   // Badge de retard : petite pastille en haut à droite du marqueur, façon
@@ -51,10 +55,10 @@ function buildIcon({ bg, fg, label, dotSize, isSelected, bearing, showCone, show
     const bx = cx + r * 0.72;
     const by = cy - r * 0.72;
     return `
-      <rect x="${bx - badgeW / 2}" y="${by - 7}" width="${badgeW}" height="14" rx="7"
+      <rect x="${bx - badgeW / 2}" y="${by - 7}" width="${badgeW}" height="14" rx="2"
         fill="${delay.color}" stroke="white" stroke-width="1.3"/>
-      <text x="${bx}" y="${by + 0.5}" text-anchor="middle" dominant-baseline="central"
-        font-family="Inter,system-ui,sans-serif" font-size="9" font-weight="700" fill="#fff">${delay.label}</text>`;
+      <text x="${bx}" y="${by + 1}" text-anchor="middle" dominant-baseline="central"
+        font-family="'Overpass Mono Variable',ui-monospace,monospace" font-size="9" font-weight="700" fill="#fff">${delay.label}</text>`;
   })() : "";
 
   const svg = `
@@ -64,14 +68,16 @@ function buildIcon({ bg, fg, label, dotSize, isSelected, bearing, showCone, show
          style="overflow:visible;display:block;">
       ${coneHtml}
       ${ring}
-      <circle cx="${cx}" cy="${cy}" r="${r}"
+      ${square
+        ? `<rect x="${cx - r}" y="${cy - r}" width="${2 * r}" height="${2 * r}" rx="${Math.min(3, r / 3)}"`
+        : `<circle cx="${cx}" cy="${cy}" r="${r}"`}
         fill="${bg}" ${estimated ? `fill-opacity="0.7"` : ""}
         stroke="white"
         stroke-width="${ringW}" ${estimated ? `stroke-dasharray="3 2"` : ""}/>
-      ${showLabel ? `<text x="${cx}" y="${cy}"
+      ${showLabel ? `<text x="${cx}" y="${cy + fontSize * 0.08}"
         text-anchor="middle" dominant-baseline="central"
-        font-family="Inter,system-ui,sans-serif"
-        font-size="${fontSize}" font-weight="700"
+        font-family="'Overpass Variable',Arial,sans-serif"
+        font-size="${fontSize}" font-weight="800"
         fill="${fg}">${label}</text>` : ""}
       ${badgeHtml}
     </svg>`;
@@ -107,60 +113,55 @@ export default function VehicleMarker({ v, isSelected, onClick, isDark, zoom = 1
     bg, fg, label, dotSize, isSelected, showCone, showLabel, showDelay, delay,
     bearing: v.bearing,
     estimated: !!v.estimated,
+    // Même code que les pastilles : rond pour tram/BusTram, carré pour bus
+    square: v.vehicleType !== "tram" && v.vehicleType !== "bustram",
   });
 
-  const panelBg = isDark ? "#16181f" : "#ffffff";
-  const text    = isDark ? "#f0f2f7" : "#0f172a";
-  const sub     = isDark ? "#7a7f94" : "#64748b";
   const dirLabel = (v.direction_id === 0 || v.direction_id === "0") ? "Aller" : "Retour";
+  const moving = (v.speed ?? 0) > 0;
 
   return (
     <Marker position={[v.lat, v.lon]} icon={icon} eventHandlers={{ click: onClick }}>
       <Popup>
-        <div style={{ fontFamily: "'Inter',system-ui,sans-serif", minWidth: 190, background: panelBg, borderRadius: 12, overflow: "hidden" }}>
-          <div style={{ background: bg, color: fg, padding: "10px 14px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div>
-                <div style={{ fontWeight: 700, fontSize: 14 }}>Ligne {v.route_short_name}</div>
-                <div style={{ fontSize: 10, opacity: 0.82, marginTop: 1 }}>
-                  {v.vehicleType === "tram" ? "Tramway" : v.vehicleType === "bustram" ? "BusTram" : "Bus"}
-                </div>
-              </div>
-              <div style={{ fontSize: 20 }}>{v.vehicleType === "tram" ? "🚊" : "🚌"}</div>
+        <div className="vpop" style={{ "--line": bg, "--line-fg": fg }}>
+          <div className="vpop-head">
+            <LineBadge name={v.route_short_name} color={bg} textColor={fg} type={v.vehicleType} size="lg" />
+            <div>
+              <div className="vpop-title">Ligne {v.route_short_name}</div>
+              <div className="vpop-type">{typeLabel(v.vehicleType)}</div>
             </div>
           </div>
 
-          <div style={{ padding: "10px 14px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
-              <span style={{ fontSize: 11, color: sub }}>Direction</span>
-              <span style={{ fontSize: 13, fontWeight: 700, color: text, flex: 1 }}>{v.headsign}</span>
+          <div className="vpop-body">
+            <div className="vpop-dir">
+              <span className="kicker">Direction</span>
+              {v.headsign}
             </div>
 
-            <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
-              <span style={{ fontSize: 10, color: fg, background: bg, borderRadius: 6, padding: "2px 7px", fontWeight: 600 }}>
-                {dirLabel}
-              </span>
+            <div className="vpop-tags">
+              <span className="tag">{dirLabel}</span>
               {delay && (
-                <span style={{ fontSize: 10, color: "#fff", background: delay.color, borderRadius: 6, padding: "2px 7px", fontWeight: 600 }} title={delay.title}>
+                <span className="tag tag--delay" style={{ "--delay": delay.color }} title={delay.title}>
                   {delay.title}
                 </span>
               )}
             </div>
 
             {v.estimated && (
-              <div style={{ fontSize: 10, color: "#b45309", background: "#f59e0b1f", borderRadius: 6, padding: "4px 7px", marginBottom: 8, lineHeight: 1.4 }}>
-                ⚠️ Position estimée d'après les horaires théoriques, pas de temps réel.
+              <div className="vpop-note">
+                <Icon name="warn" size={14} strokeWidth={2} />
+                Position estimée d'après les horaires théoriques, pas de temps réel.
               </div>
             )}
 
-            {v.route_long_name && (
-              <div style={{ fontSize: 10, color: sub, marginBottom: 8, lineHeight: 1.4 }}>{v.route_long_name}</div>
-            )}
+            {v.route_long_name && <div className="vpop-long">{v.route_long_name}</div>}
 
-            <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 11, color: sub }}>
-              <span style={{ display: "inline-block", width: 6, height: 6, borderRadius: "50%", background: (v.speed ?? 0) > 0 ? "#22c55e" : "#f59e0b", flexShrink: 0 }}></span>
-              {v.estimated ? "Estimé" : (v.speed ?? 0) > 0 ? `${Math.round(v.speed)} km/h` : "À l'arrêt"}
-              <span style={{ marginLeft: "auto", color: isDark ? "#4a4f62" : "#94a3b8" }}>ID {v.id}</span>
+            <div className="vpop-foot">
+              <span className={`dot ${moving ? "is-ok" : "is-warn"}`} aria-hidden="true" />
+              <span className={moving ? "mono" : undefined}>
+                {v.estimated ? "Estimé" : moving ? `${Math.round(v.speed)} km/h` : "À l'arrêt"}
+              </span>
+              <span className="mono">#{v.id}</span>
             </div>
           </div>
         </div>
