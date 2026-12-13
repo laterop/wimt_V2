@@ -38,14 +38,29 @@ async function handleRequest(request) {
     const response = await fetch(target.url, {
       headers: { "User-Agent": "Mozilla/5.0 (compatible; WimT/1.0)" },
     });
-    const body = await response.arrayBuffer();
+    let body = await response.arrayBuffer();
+    const headers = {
+      ...CORS,
+      "Content-Type": target.type,
+      "Cache-Control": "no-cache",
+      "Vary": "Accept-Encoding",
+    };
+    // Compression gzip : Cloudflare ne compresse pas de lui-même le type
+    // application/octet-stream des flux GTFS-RT (TripUpdate TaM : 174 Ko
+    // envoyés à chaque appel, 49 Ko en gzip). Le navigateur décompresse
+    // tout seul ; le contenu reçu par l'appli est identique.
+    const acceptsGzip = /\bgzip\b/.test(request.headers.get("Accept-Encoding") || "");
+    if (acceptsGzip && response.status === 200 && body.byteLength > 1024) {
+      body = await new Response(
+        new Blob([body]).stream().pipeThrough(new CompressionStream("gzip"))
+      ).arrayBuffer();
+      headers["Content-Encoding"] = "gzip";
+    }
     return new Response(body, {
       status: response.status,
-      headers: {
-        ...CORS,
-        "Content-Type": target.type,
-        "Cache-Control": "no-cache",
-      },
+      headers,
+      // Corps déjà compressé : Cloudflare ne doit pas le réencoder.
+      encodeBody: headers["Content-Encoding"] ? "manual" : "automatic",
     });
   } catch (err) {
     return new Response(JSON.stringify({ error: err.message }), {
