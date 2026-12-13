@@ -110,6 +110,9 @@ ol { list-style: none; }
   display: inline-flex; align-items: center; gap: var(--s2);
   font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
 }
+/* Prévisionnel : carré creux orange, positions calculées d'après les horaires */
+.net-status.is-planned { color: var(--warn); }
+.net-status.is-planned .dot { background: none; border: 2px solid var(--warn); }
 .net-go { font-size: 1.5rem; font-weight: 700; color: var(--ink-3); transition: translate 0.15s, color 0.12s; }
 .net:hover .net-go { color: var(--ink); }
 @media (prefers-reduced-motion: no-preference) {

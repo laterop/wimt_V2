@@ -223,6 +223,7 @@ export default function GenericApp({ network }) {
                     `le flux temps réel publié par ${network.rtCreditLabel || network.dataSourceLabel} ne répond pas. ` +
                     `La carte se mettra à jour automatiquement dès son retour.`
               }
+              planned={useEstimates}
               nextStops={nextStops}
             />
           </Suspense>

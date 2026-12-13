@@ -94,9 +94,15 @@ export default function SplashScreenGeneric({ onEnter, network }) {
                 <span className="mono">{stats.lignes} ligne{stats.lignes > 1 ? "s" : ""}</span>
               </div>
               <div className="board-row">
-                <span className="ttag ttag--bus">Bus</span>
+                <span className="ttag ttag--bus">{network.scheduleAlways ? "Scolaires en direct" : "Bus"}</span>
                 <span className="mono">{stats.bus}</span>
               </div>
+              {network.scheduleAlways && (
+                <div className="board-row" title="Positions calculées d'après les horaires théoriques, pas de temps réel">
+                  <span className="ttag ttag--planned">Lignes régulières</span>
+                  <span className="board-planned">Prévisionnel</span>
+                </div>
+              )}
             </>
           )}
         </div>

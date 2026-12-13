@@ -63,6 +63,9 @@ export default function MapView({
   filtreLigne, setFiltreLigne, searchedLines, filterChips, toggleFilter, lastUpdate, error, allTraces,
   // Message affiché quand le flux temps réel ne répond pas (ex. source coupée).
   rtUnavailableMessage = null,
+  // Positions calculées d'après les horaires (pas de temps réel) : statut
+  // « Prévisionnel » au lieu de l'heure du dernier flux.
+  planned = false,
   center = MTP_CENTER, zoom = 13,
   // Réglages de personnalisation (cf. useSettings) : flèche de direction sur
   // les marqueurs, allègement automatique au dézoom.
@@ -244,12 +247,21 @@ export default function MapView({
 
       {/* Heure de la dernière mise à jour */}
       <div className="status overlay" role="status">
-        <span className={`dot ${error ? "is-late" : lastUpdate ? "is-ok" : "is-warn"}`} aria-hidden="true" />
-        {error
-          ? "Temps réel indisponible"
-          : lastUpdate
-            ? <span className="mono">{lastUpdate.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
-            : "Connexion…"}
+        {planned ? (
+          <>
+            <span className="dot is-planned" aria-hidden="true" />
+            <span title="Positions calculées d'après les horaires théoriques, pas de temps réel">Prévisionnel</span>
+          </>
+        ) : (
+          <>
+            <span className={`dot ${error ? "is-late" : lastUpdate ? "is-ok" : "is-warn"}`} aria-hidden="true" />
+            {error
+              ? "Temps réel indisponible"
+              : lastUpdate
+                ? <span className="mono">{lastUpdate.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
+                : "Connexion…"}
+          </>
+        )}
       </div>
 
       {/* Panneaux ligne (plan vertical) + arrêt, ouverts par clic sur une
