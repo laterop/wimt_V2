@@ -72,6 +72,8 @@ input::placeholder { color: var(--ink-3); opacity: 1; }
 .dot.is-ok   { --dot: var(--ok); }
 .dot.is-warn { --dot: var(--warn); }
 .dot.is-late { --dot: var(--late); }
+/* Prévisionnel : carré creux, positions d'après les horaires théoriques */
+.dot.is-planned { background: none; border: 2px solid var(--warn); }
 
 /* ── Pastilles de ligne ─────────────────────────────────────────────────── */
 .badge {

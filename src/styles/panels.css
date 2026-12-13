@@ -365,3 +365,7 @@
 .repo-sub { font-size: var(--fs-xs); color: var(--ink-2); margin-top: 2px; }
 .board-msg.is-top { align-items: flex-start; }
 .board-msg.is-top .dot { margin-top: 5px; }
+
+/* Prévisionnel sur le tableau d'affichage */
+.ttag--planned::before { background: none; border: 2px solid var(--warn); width: 6px; height: 6px; }
+.board-planned { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--warn); }
