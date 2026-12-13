@@ -12,9 +12,9 @@
 
 const LEAD_MS = 360;
 const TRAIL_MS = 550;
-const PAD_X = 6;
-const PAD_Y = 4;
-const RADIUS = 14;
+const PAD_X = 0;
+const PAD_Y = 0;
+const RADIUS = 0;
 
 const easeOut3 = p => 1 - Math.pow(1 - p, 3);
 const easeInOut3 = p => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
@@ -109,10 +109,10 @@ export function slidePill(pill, target, { instant = false } = {}) {
   pill.__raf = requestAnimationFrame(step);
 }
 
-/** Styles de base de la pilule selon le mode. */
-export function pillBaseStyle(color) {
+/** Styles de base de la pilule selon le mode (couleur : classe .tabbar-pill). */
+export function pillBaseStyle() {
   const base = {
-    position: "absolute", background: color, opacity: 0.14,
+    position: "absolute",
     pointerEvents: "none", zIndex: 0,
   };
   return pillMode() === "full"

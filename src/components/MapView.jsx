@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Polyline, CircleMarker, Popup, useMap, useMapE
 import VehicleMarker from "./VehicleMarker";
 import LineDrawer from "./LineDrawer";
 import StopDetail from "./StopDetail";
+import { Icon } from "./ui";
 
 const MTP_CENTER = [43.6117, 3.8767];
 
@@ -71,16 +72,8 @@ export default function MapView({
   // que tout déclencheur (clic véhicule, thermomètre, arrêt) les ouvre pareil.
   lineDrawer, stopDrawer, onOpenLine, onCloseLine, onOpenStop, onCloseStop,
 }) {
-  const { isDark, panelBg, border, borderStrong, text, textSub, textHint, mapTile, cardBg } = theme;
+  const { isDark, mapTile } = theme;
   const [currentZoom, setCurrentZoom] = useState(zoom);
-
-  const glassPanel = {
-    background: isDark ? "rgba(15,17,23,0.82)" : "rgba(255,255,255,0.88)",
-    backdropFilter: "blur(12px)",
-    WebkitBackdropFilter: "blur(12px)",
-    border: `0.5px solid ${border}`,
-    borderRadius: 14,
-  };
 
   // Paramètres visuels des tracés selon l'état de sélection
   const hasSelection = !!selectedLine;
@@ -94,11 +87,10 @@ export default function MapView({
   }, [onDeselect, setFiltreLigne, mapRef, center, zoom]);
 
   return (
-    <div style={{ flex: 1, position: "relative", overflow: "hidden" }}>
+    <div className="map">
       <MapContainer
         center={center}
         zoom={zoom}
-        style={{ height: "100%", width: "100%" }}
         ref={mapRef}
         zoomControl={false}
       >
@@ -148,13 +140,11 @@ export default function MapView({
 
         {/* Arrêts de la ligne sélectionnée (si filtre activé) */}
         {filters.showStops && selectedRouteData?.stops?.map((s, i) => (
-          <CircleMarker key={i} center={[s.lat, s.lon]} radius={5} fillColor={`#${selectedRouteData.color}`} color="#fff" weight={2} fillOpacity={1}>
+          <CircleMarker key={i} center={[s.lat, s.lon]} radius={5} fillColor="#fff" color={`#${selectedRouteData.color}`} weight={3} fillOpacity={1}>
             <Popup>
-              <div style={{ fontFamily: "'Inter',system-ui,sans-serif", fontSize: 12, padding: "2px 0" }}>
-                <div style={{ fontWeight: 600, color: text }}>{s.name}</div>
-                <div style={{ color: textSub, fontSize: 10, marginTop: 2 }}>
-                  Ligne {selectedRouteData.short_name}{s.count > 1 ? " · aller + retour" : ""}
-                </div>
+              <div className="popup-simple">
+                <strong>{s.name}</strong>
+                <span>Ligne {selectedRouteData.short_name}{s.count > 1 ? " · aller + retour" : ""}</span>
               </div>
             </Popup>
           </CircleMarker>
@@ -172,125 +162,103 @@ export default function MapView({
 
       {/* Bouton retour : visible dès qu'une ligne ou un véhicule est sélectionné */}
       {(hasSelection || selectedVehicle != null) && (
-        <button
-          onClick={resetView}
-          title="Retour à la vue d'ensemble (Échap)"
-          style={{
-            ...glassPanel, position: "absolute", bottom: 20, left: "50%", transform: "translateX(-50%)", zIndex: 1100,
-            padding: "9px 16px", borderRadius: 22, cursor: "pointer", display: "flex", alignItems: "center", gap: 8,
-            color: text, fontSize: 13, fontWeight: 600, fontFamily: "'Inter',system-ui,sans-serif",
-            boxShadow: "0 4px 16px rgba(0,0,0,0.18)",
-          }}
-        >
-          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M19 12H5M12 19l-7-7 7-7"/>
-          </svg>
+        <button type="button" className="reset-view" onClick={resetView} title="Retour à la vue d'ensemble (Échap)">
+          <Icon name="back" size={16} strokeWidth={2} />
           Vue d'ensemble
+          <kbd>Échap</kbd>
         </button>
       )}
 
-      {/* Barre de recherche flottante */}
-      <div style={{ position: "absolute", top: 14, left: 14, right: 14, zIndex: 1000, display: "flex", gap: 8 }}>
-        <div className="wimt-search" style={{ ...glassPanel, flex: 1, display: "flex", alignItems: "center", gap: 8, padding: "9px 12px" }}>
-          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={textHint} strokeWidth="2.5" style={{ flexShrink: 0 }}>
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-          </svg>
-          <input
-            type="text"
-            placeholder="Ligne ou arrêt..."
-            aria-label="Filtrer par ligne ou arrêt"
-            enterKeyHint="search"
-            autoComplete="off"
-            spellCheck={false}
-            value={filtreLigne}
-            onChange={e => setFiltreLigne(e.target.value)}
-            style={{ flex: 1, background: "none", border: "none", fontSize: 13, color: text, fontFamily: "'Inter',system-ui,sans-serif" }}
-          />
-          {filtreLigne && (
-            <button onClick={() => setFiltreLigne("")} aria-label="Effacer la recherche" style={{ background: "none", border: "none", cursor: "pointer", color: textHint, fontSize: 16, lineHeight: 1, padding: 0 }}>×</button>
-          )}
-        </div>
-        <button
-          onClick={() => { mapRef.current?.setView(center, zoom); onDeselect(); }}
-          style={{ ...glassPanel, width: 38, height: 38, border: `0.5px solid ${border}`, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
-          title="Recentrer"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={textSub} strokeWidth="2">
-            <circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>
-          </svg>
-        </button>
-      </div>
-
-      {/* Chips filtres */}
-      <div style={{ position: "absolute", top: 66, left: 14, right: 14, zIndex: 1000, display: "flex", gap: 6, overflowX: "auto", paddingBottom: 2 }}>
-        {filterChips.map(({ key, label, activeColor, activeBg }) => (
+      {/* Recherche + filtres */}
+      <div className="map-top">
+        <div className="map-searchrow">
+          <div className="searchbox overlay wimt-search">
+            <Icon name="search" size={16} strokeWidth={2} />
+            <input
+              type="text"
+              placeholder="Ligne ou arrêt"
+              aria-label="Filtrer par ligne ou arrêt"
+              enterKeyHint="search"
+              autoComplete="off"
+              spellCheck={false}
+              value={filtreLigne}
+              onChange={e => setFiltreLigne(e.target.value)}
+            />
+            {filtreLigne && (
+              <button type="button" className="close-btn" onClick={() => setFiltreLigne("")} aria-label="Effacer la recherche">
+                <Icon name="close" size={16} />
+              </button>
+            )}
+          </div>
           <button
-            key={key}
-            onClick={() => toggleFilter(key)}
-            style={{
-              padding: "5px 12px", borderRadius: 20, fontSize: 12, fontWeight: 500,
-              cursor: "pointer", border: `0.5px solid`, whiteSpace: "nowrap",
-              fontFamily: "'Inter',system-ui,sans-serif",
-              transition: "all 0.15s",
-              background: filters[key] ? activeBg : (isDark ? "rgba(15,17,23,0.75)" : "rgba(255,255,255,0.8)"),
-              color: filters[key] ? activeColor : textSub,
-              borderColor: filters[key] ? activeColor + "55" : border,
-              backdropFilter: "blur(8px)",
-              WebkitBackdropFilter: "blur(8px)",
-            }}
-          >{label}</button>
-        ))}
-        <button
-          onClick={() => toggleFilter("showStops")}
-          style={{
-            padding: "5px 12px", borderRadius: 20, fontSize: 12, fontWeight: 500,
-            cursor: "pointer", border: `0.5px solid`, whiteSpace: "nowrap",
-            fontFamily: "'Inter',system-ui,sans-serif",
-            background: filters.showStops ? (isDark ? "rgba(0,116,201,0.2)" : "rgba(0,116,201,0.12)") : (isDark ? "rgba(15,17,23,0.75)" : "rgba(255,255,255,0.8)"),
-            color: filters.showStops ? "#3b8eea" : textSub,
-            borderColor: filters.showStops ? "#3b8eea55" : border,
-            backdropFilter: "blur(8px)",
-            WebkitBackdropFilter: "blur(8px)",
-          }}
-        >Arrêts</button>
+            type="button"
+            className="icon-btn overlay"
+            onClick={() => { mapRef.current?.setView(center, zoom); onDeselect(); }}
+            title="Recentrer"
+            aria-label="Recentrer la carte"
+          >
+            <Icon name="locate" size={18} />
+          </button>
+        </div>
+
+        <div className="chips no-scrollbar" role="group" aria-label="Filtres">
+          {filterChips.map(({ key, label, type, count }) => (
+            <button
+              key={key}
+              type="button"
+              className="chip"
+              aria-pressed={!!filters[key]}
+              onClick={() => toggleFilter(key)}
+              style={{ "--chip": `var(--${type})` }}
+            >
+              <span className="chip-swatch" aria-hidden="true" />
+              {label}
+              {count != null && <span className="chip-count">{count}</span>}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={!!filters.showStops}
+            onClick={() => toggleFilter("showStops")}
+          >
+            <span className="chip-swatch is-round" aria-hidden="true" />
+            Arrêts
+          </button>
+        </div>
       </div>
 
-      {/* Boutons zoom */}
-      <div style={{ position: "absolute", right: 14, bottom: 80, zIndex: 1000, display: "flex", flexDirection: "column", gap: 2 }}>
-        {["+", "−"].map((s, i) => (
-          <button key={s} onClick={() => i === 0 ? mapRef.current?.zoomIn() : mapRef.current?.zoomOut()}
-            style={{ width: 34, height: 34, ...glassPanel, border: `0.5px solid ${border}`, color: textSub, borderRadius: i === 0 ? "10px 10px 4px 4px" : "4px 4px 10px 10px", fontSize: 20, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
-          >{s}</button>
-        ))}
+      {/* Zoom */}
+      <div className="zoom overlay">
+        <button type="button" className="icon-btn" onClick={() => mapRef.current?.zoomIn()} aria-label="Zoomer"><Icon name="plus" /></button>
+        <button type="button" className="icon-btn" onClick={() => mapRef.current?.zoomOut()} aria-label="Dézoomer"><Icon name="minus" /></button>
       </div>
 
       {/* Bandeau : flux temps réel indisponible à la source */}
       {error && rtUnavailableMessage && (
-        <div style={{ position: "absolute", left: 14, right: 60, bottom: 46, zIndex: 1000, ...glassPanel, padding: "8px 12px", fontSize: 11, lineHeight: 1.4, color: textSub, maxWidth: 420 }}>
-          {rtUnavailableMessage}
+        <div className="rt-banner overlay" role="status">
+          <Icon name="warn" size={14} strokeWidth={2} />
+          <span>{rtUnavailableMessage}</span>
         </div>
       )}
 
-      {/* Statut live */}
-      <div style={{ position: "absolute", left: 14, bottom: 14, zIndex: 1000, ...glassPanel, padding: "5px 10px", display: "flex", alignItems: "center", gap: 6 }}>
-        <span style={{ width: 6, height: 6, borderRadius: "50%", background: error ? "#ef4444" : lastUpdate ? "#22c55e" : "#f59e0b", display: "block", flexShrink: 0 }}></span>
-        <span style={{ fontSize: 10, color: textSub }}>
-          {error ? "Temps réel indisponible" : lastUpdate ? `${lastUpdate.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : "Connexion..."}
-        </span>
+      {/* Heure de la dernière mise à jour */}
+      <div className="status overlay" role="status">
+        <span className={`dot ${error ? "is-late" : lastUpdate ? "is-ok" : "is-warn"}`} aria-hidden="true" />
+        {error
+          ? "Temps réel indisponible"
+          : lastUpdate
+            ? <span className="mono">{lastUpdate.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
+            : "Connexion…"}
       </div>
 
-      {/* Panneaux ligne (thermomètre vertical) + arrêt, ouverts par clic sur
-          une ligne ou un véhicule. Toujours côte à côte (vision desktop), on
-          scrolle horizontalement si l'écran est trop étroit pour les deux. */}
+      {/* Panneaux ligne (plan vertical) + arrêt, ouverts par clic sur une
+          ligne ou un véhicule. Côte à côte, défilement horizontal si l'écran
+          est trop étroit pour les deux. */}
       {lineDrawer && (
-        <div style={{
-          position: "absolute", top: 108, bottom: 14, left: 14, right: 14,
-          zIndex: 1050, display: "flex", gap: 10, overflowX: "auto", overflowY: "hidden",
-          pointerEvents: "none",
-        }}>
-          <div style={{ ...glassPanel, width: 300, flexShrink: 0, pointerEvents: "auto", overflow: "hidden", boxShadow: "0 16px 40px rgba(0,0,0,0.3)" }}>
+        <div className="drawers">
+          <div className="drawer">
             <LineDrawer
-              t={theme}
               dataBase={dataBase}
               line={lineDrawer}
               vehicules={vehicules}
@@ -304,7 +272,7 @@ export default function MapView({
           </div>
 
           {stopDrawer && (
-            <div style={{ ...glassPanel, width: 300, flexShrink: 0, pointerEvents: "auto", overflow: "hidden", boxShadow: "0 16px 40px rgba(0,0,0,0.3)" }}>
+            <div className="drawer">
               <StopDetail
                 t={theme}
                 dataBase={dataBase}

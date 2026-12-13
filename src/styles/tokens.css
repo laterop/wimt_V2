@@ -1,0 +1,100 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   WimT · jetons de design
+   Identité « quai » : inspirée des panneaux de station et des plans de
+   ligne affichés dans les rames. Fond papier ou nuit, encre franche,
+   jaune signal réservé à ce qui est actif, filets fins plutôt qu'ombres.
+
+   Typo : Overpass (dérivée de la Highway Gothic des panneaux routiers),
+   Overpass Mono pour tout ce qui se lit comme une donnée (heures, minutes,
+   compteurs, vitesses, identifiants).
+
+   Thème : sombre par défaut, clair via <html data-theme="light">.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@import "@fontsource-variable/overpass";
+@import "@fontsource-variable/overpass-mono";
+
+/* Le point médian d'Overpass est décalé vers la droite (« 42 lignes ·132 »).
+   On l'emprunte à une police système, via unicode-range. */
+@font-face {
+  font-family: "WimT Point";
+  src: local("Arial"), local("Helvetica"), local("Helvetica Neue"), local("DejaVu Sans"), local("Liberation Sans");
+  unicode-range: U+00B7;
+}
+
+:root {
+  /* Typo */
+  --font: "WimT Point", "Overpass Variable", "Overpass", "Helvetica Neue", Arial, sans-serif;
+  --mono: "WimT Point", "Overpass Mono Variable", "Overpass Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Échelle typographique (base 16) */
+  --fs-xxs: 0.625rem;  /* 10 */
+  --fs-xs:  0.6875rem; /* 11 */
+  --fs-sm:  0.8125rem; /* 13 */
+  --fs-md:  0.9375rem; /* 15 */
+  --fs-lg:  1.125rem;  /* 18 */
+  --fs-xl:  1.5rem;    /* 24 */
+  --fs-2xl: 2.25rem;   /* 36 */
+
+  /* Grille de 4 px */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px;
+
+  /* Formes : angles presque vifs, comme une plaque émaillée */
+  --r: 2px;
+  --rule-w: 1px;
+  --bar-h: 48px;
+
+  /* Couleurs fixes, identiques dans les deux thèmes */
+  --signal: #ffc400;      /* jaune signal : état actif, appel à l'action */
+  --on-signal: #141414;
+  --plate: #141414;       /* bandeau d'en-tête, toujours foncé */
+  --on-plate: #f3efe4;
+  --on-plate-2: #9c978b;
+
+  /* Statuts */
+  --ok:    #2e9b5a;
+  --warn:  #e08600;
+  --late:  #d6402e;
+  --early: #2f6fd6;
+
+  /* Thème sombre (défaut) */
+  color-scheme: dark;
+  --bg:        #0f1012;
+  --surface:   #18191c;
+  --surface-2: #202125;
+  --ink:       #ece8dd;
+  --ink-2:     #a39f94;
+  --ink-3:     #6c6960;
+  --rule:      #2b2c30;
+  --rule-2:    #3b3c41;
+  --veil:      rgb(15 16 18 / 0.6);
+
+  /* Familles de véhicules */
+  --tram:    #5b9cf0;
+  --bustram: #ee7fa3;
+  --bus:     #f2b33d;
+
+  accent-color: var(--signal);
+  --focus: var(--signal);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg:        #efebe2;
+  --surface:   #fbf9f4;
+  --surface-2: #f4f1ea;
+  --ink:       #141414;
+  --ink-2:     #57544c;
+  --ink-3:     #8b877d;
+  --rule:      #dbd5c8;
+  --rule-2:    #c4bdae;
+  --veil:      rgb(20 20 20 / 0.35);
+
+  --tram:    #1f5fc4;
+  --bustram: #b3305c;
+  --bus:     #a86400;
+
+  accent-color: #141414;
+  --focus: #141414;
+}

@@ -4,8 +4,9 @@ import { slidePill, pillBaseStyle } from "../lib/slidePill";
 /**
  * Barre d'onglets du bas avec indicateur « pilule élastique ».
  * renderIcon(tab, isActive) fournit l'icône de chaque onglet.
+ * Styles : .tabbar, .tab, .tabbar-pill (src/styles/app.css).
  */
-export default function TabBar({ tabs, activeTab, onChange, theme: t, renderIcon }) {
+export default function TabBar({ tabs, activeTab, onChange, renderIcon }) {
   const pillRef = useRef(null);
   const btnRefs = useRef({});
   const navRef = useRef(null);
@@ -41,9 +42,9 @@ export default function TabBar({ tabs, activeTab, onChange, theme: t, renderIcon
     <nav
       ref={navRef}
       aria-label="Navigation principale"
-      style={{ position: "relative", display: "flex", background: t.panelBg, borderTop: `0.5px solid ${t.border}`, flexShrink: 0, zIndex: 20 }}
+      className="tabbar"
     >
-      <span ref={pillRef} aria-hidden="true" style={pillBaseStyle(t.accent)} />
+      <span ref={pillRef} aria-hidden="true" className="tabbar-pill" style={pillBaseStyle()} />
       {tabs.map(tab => {
         const isActive = activeTab === tab.id;
         return (
@@ -53,14 +54,7 @@ export default function TabBar({ tabs, activeTab, onChange, theme: t, renderIcon
             type="button"
             aria-current={isActive ? "page" : undefined}
             onClick={() => onChange(tab.id)}
-            style={{
-              position: "relative", zIndex: 1,
-              flex: 1, display: "flex", flexDirection: "column", alignItems: "center",
-              gap: 3, padding: "8px 0 10px", background: "none", border: "none",
-              cursor: "pointer", color: isActive ? t.accent : t.textHint,
-              fontSize: 10, fontFamily: "'Inter',system-ui,sans-serif", fontWeight: isActive ? 600 : 400,
-              transition: "color 0.15s",
-            }}
+            className="tab"
           >
             {renderIcon(tab, isActive)}
             {tab.label}
